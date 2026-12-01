@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; width: 1920px; height: 1080px; overflow: hidden;
+    background: #0b0a12; color: #e6e1f2;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    display: flex; flex-direction: column;
+  }
+  .titlebar {
+    height: 44px; background: #12101d; border-bottom: 1px solid #2a223d;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 20px;
+    font-size: 14px; color: #a799c2;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #f3ecff; }
+  .pill { background: rgba(125,249,255,0.12); color: #7df9ff; border: 1px solid rgba(125,249,255,0.3); padding: 3px 10px; border-radius: 99px; font-size: 12px; font-family: Consolas, monospace; }
+  .main { flex: 1; display: grid; grid-template-columns: 330px 1fr 480px; min-height: 0; }
+  .sidebar { background: #0f0d18; border-right: 1px solid #261f38; padding: 18px 14px; font-family: Consolas, monospace; font-size: 14px; }
+  .sec-title { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #8c7ca8; margin: 14px 0 8px; font-family: "Segoe UI", sans-serif; font-weight: 700; }
+  .tree-item { padding: 6px 10px; border-radius: 7px; color: #c7bcdb; display: flex; align-items: center; gap: 8px; }
+  .tree-item.dir { color: #ffb347; font-weight: 600; }
+  .tree-item.active { background: rgba(154,120,206,0.22); color: #fff; border: 1px solid rgba(186,154,236,0.35); }
+  .indent1 { padding-left: 24px; }
+  .indent2 { padding-left: 40px; }
+  .editor { display: flex; flex-direction: column; background: #0b0912; border-right: 1px solid #261f38; min-width: 0; }
+  .tabs { display: flex; background: #110e1b; border-bottom: 1px solid #261f38; }
+  .tab { padding: 12px 18px; font-family: Consolas, monospace; font-size: 13px; color: #8c7ca8; border-right: 1px solid #201a30; }
+  .tab.active { background: #0b0912; color: #7df9ff; border-bottom: 2px solid #7df9ff; }
+  .code-pane { flex: 1; padding: 24px 28px; font-family: Consolas, monospace; font-size: 15px; line-height: 1.62; color: #e2daf0; white-space: pre-wrap; overflow: hidden; }
+  .terminal { height: 245px; background: #08070d; border-top: 1px solid #2a223d; padding: 16px 24px; font-family: Consolas, monospace; font-size: 14px; line-height: 1.55; }
+  .term-head { font-size: 11px; letter-spacing: 0.12em; color: #8c7ca8; text-transform: uppercase; margin-bottom: 8px; }
+  .ok { color: #39ff88; }
+  .accent { color: #ffb347; }
+  .cyan { color: #7df9ff; }
+  .right { background: #100d1a; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .card { background: #161224; border: 1px solid #2e2444; border-radius: 12px; padding: 16px; }
+  .card h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; color: #ffb347; }
+  .card p { margin: 0; font-size: 14px; color: #c7bcdb; line-height: 1.5; }
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .metric { background: #0d0a16; border: 1px solid #2a223d; border-radius: 9px; padding: 12px; }
+  .metric .v { font-size: 24px; font-weight: 800; color: #7df9ff; font-family: Consolas, monospace; }
+  .metric .k { font-size: 11px; color: #9685b3; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <div class="titlebar">
+    <div class="brand">🦇 Kiro IDE — Belfry Workspace</div>
+    <div class="pill">.kiro/specs · .kiro/steering · .kiro/hooks · Rust + Tauri v2</div>
+  </div>
+  <div class="main">
+    <aside class="sidebar">
+      <div class="sec-title">Committed .kiro Workflow</div>
+      <div class="tree-item dir">📁 .kiro/</div>
+      <div class="tree-item dir indent1">📁 specs/</div>
+      <div class="tree-item indent2" id="nav-spec">📄 swarm-typography/requirements.md</div>
+      <div class="tree-item indent2">📄 alarm-scheduler/design.md</div>
+      <div class="tree-item indent2">📄 bat-notch-ui/tasks.md</div>
+      <div class="tree-item dir indent1">📁 steering/</div>
+      <div class="tree-item indent2" id="nav-steer">📄 swarm-performance.md</div>
+      <div class="tree-item indent2">📄 tauri-transparency.md</div>
+      <div class="tree-item dir indent1">📁 hooks/</div>
+      <div class="tree-item indent2" id="nav-hook">⚡ cargo-test-on-save.json</div>
+      <div class="tree-item indent2">⚡ spec-sync.json</div>
+      <div class="sec-title">Native Engine</div>
+      <div class="tree-item dir">📁 src-tauri/src/</div>
+      <div class="tree-item indent1" id="nav-audio">🦀 audio.rs (pure rodio math)</div>
+      <div class="tree-item indent1">🦀 hitbox.rs (40ms click-through)</div>
+      <div class="tree-item indent1">🦀 scheduler.rs (pure + proptest)</div>
+      <div class="tree-item dir">📁 src/engine/</div>
+      <div class="tree-item indent1">⚡ batPhysics.ts (Float32Array SoA)</div>
+    </aside>
+
+    <section class="editor">
+      <div class="tabs">
+        <div class="tab active" id="tab-spec">requirements.md</div>
+        <div class="tab" id="tab-steer">swarm-performance.md</div>
+        <div class="tab" id="tab-hook">cargo-test-on-save.json</div>
+        <div class="tab" id="tab-audio">audio.rs</div>
+      </div>
+      <div class="code-pane" id="codePane"></div>
+      <div class="terminal">
+        <div class="term-head">PostFileSave Hook · cargo test --manifest-path src-tauri/Cargo.toml</div>
+        <div><span class="cyan">$</span> cargo test --manifest-path src-tauri/Cargo.toml</div>
+        <div><span class="ok">running 25 tests</span></div>
+        <div>test audio::tests::sounds_are_audible_and_do_not_clip ... <span class="ok">ok</span></div>
+        <div>test audio::tests::bell_decays ... <span class="ok">ok</span></div>
+        <div>test hitbox::tests::center_is_inside (proptest 256 cases) ... <span class="ok">ok</span></div>
+        <div>test scheduler::tests::never_rings_before_due (proptest 256 cases) ... <span class="ok">ok</span></div>
+        <div>test scheduler::tests::snooze_always_in_future (proptest 256 cases) ... <span class="ok">ok</span></div>
+        <div><span class="ok">test result: ok. 25 passed; 0 failed; 0 ignored; finished in 0.14s</span></div>
+      </div>
+    </section>
+
+    <aside class="right">
+      <div class="card">
+        <h3>Spec-Driven Development</h3>
+        <p>3 complete Kiro specs (EARS requirements, Mermaid architecture, and ticked task checklists) kept the Rust scheduler pure and isolated from Canvas rendering.</p>
+      </div>
+      <div class="card">
+        <h3>File-Matched Steering</h3>
+        <p><strong>tauri-transparency.md</strong> guards Windows DWM click-through in <code>src-tauri/**</code>; <strong>swarm-performance.md</strong> enforces zero per-frame allocations in <code>src/engine/**</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Zero Audio Files · Pure Math</h3>
+        <p>Church bell inharmonic partials, 2→6 kHz sonar chirp, and low-pass wing flutter synthesized live in Rust via <code>rodio</code>.</p>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><div class="v">60 FPS</div><div class="k">530+ Bat SoA</div></div>
+        <div class="metric"><div class="v">0 Files</div><div class="k">Synthesized Audio</div></div>
+        <div class="metric"><div class="v">40 ms</div><div class="k">Click-Through Poll</div></div>
+        <div class="metric"><div class="v">25 / 25</div><div class="k">Rust + Proptest</div></div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const FILES = {
+      spec: "# Requirements: Swarm Typography\n\n## Introduction\nWhen an alarm fires, a swarm of bats flies in and forms the task title in glowing letters, then flies back into the notch when the user dismisses it.\n\n## Requirement 1: Text formation\n**User story:** As a user, I want to read the reminder from across the room.\n\n1. WHEN an alarm fires THEN THE swarm SHALL form the task title centered on screen.\n2. THE sampler SHALL produce at most 400 target points (typically 220–400), using the finest sampling step that stays under the cap for the title.\n3. WHEN the title is too wide for one line THEN THE sampler SHALL wrap it on at most 2 lines and shrink the font to fit 80% of the screen width.\n4. THE formed text SHALL be legible: about 75% of bats sit on letter points, the rest orbit the text's bounding box.\n\n## Requirement 2: Motion\n1. WHEN the swarm spawns THEN bats SHALL start off-screen on all four edges. Bats that were sleeping in the notch SHALL start from their real on-screen position.\n2. WHILE converging, each bat SHALL use arrive steering: desired speed proportional to `min(1, d / slowRadius)`, bounded steering force, plus a small swirl.\n3. WHILE formed, letter bats SHALL hover with light sine noise and slower wing beats.\n4. WHEN the text is formed THEN the bats SHALL light up in a wave from left to right (delay proportional to x).\n5. WHEN the user clicks Done or Snooze THEN bats SHALL be pulled toward the notch, shrink and fade, and the frontend SHALL call `swarm_finished` once all are gone.\n\n## Requirement 3: Controls\n1. WHILE the swarm is formed THEN THE UI SHALL show spectral **Done** and **Snooze 5m** buttons under the text.\n2. WHEN the user presses Esc during an alarm THEN THE system SHALL snooze the task for 5 minutes.\n3. THE alarm SHALL NOT take keyboard focus, AND the buttons SHALL ignore clicks for 800 ms after they appear, so typing or clicking in another app cannot dismiss it by accident.\n\n## Requirement 4: Performance",
+      steer: "---\ninclusion: fileMatch\nfileMatchPattern: 'src/engine/**'\n---\n\n# Swarm performance rules\n\nTarget: 55+ FPS with 400 bats on a 1080p screen in WebView2 / WKWebView.\n\n- Pre-render every bat sprite (4 wing frames × dark/lit × 3 colors) once into offscreen canvases. Bake the glow into the texture.\n- **Never** set `shadowBlur` or `filter` in the per-frame loop.\n- Store bat state as a structure of arrays (`Float32Array` for x, y, vx, vy, tx, ty, ...). No per-bat objects in the hot loop.\n- Draw with `drawImage` only. Use `globalAlpha` sparingly and reset it once per frame.\n- The `requestAnimationFrame` loop runs only while a swarm is active. Cancel it when the swarm finishes.\n- Clamp `dt` (max ~1/30 s) so a hidden tab does not make bats teleport.\n- Text sampling targets 220–400 points with an adaptive step. Sample once per alarm, not per frame.\n",
+      hook: "{\n  \"version\": \"v1\",\n  \"hooks\": [\n    {\n      \"name\": \"Cargo test on Rust save\",\n      \"trigger\": \"PostFileSave\",\n      \"description\": \"Runs the Rust unit and property tests whenever a file under src-tauri is saved.\",\n      \"matcher\": \"src-tauri[\\\\\\\\/].*\\\\.rs$\",\n      \"action\": {\n        \"type\": \"command\",\n        \"command\": \"cargo test --manifest-path src-tauri/Cargo.toml --quiet\",\n        \"timeout\": 600\n      }\n    }\n  ]\n}",
+      audio: "//! Synthesized sounds, played on a dedicated thread (the rodio output stream is\n//! not `Send`). The rest of the app talks to it through `AudioHandle`.\n\nuse std::f32::consts::TAU;\nuse std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};\nuse std::time::{Duration, Instant};\n\npub const SAMPLE_RATE: u32 = 44_100;\nconst ALARM_PERIOD: Duration = Duration::from_secs(4);\n/// Gap between two strokes of the hour. Matches the notch's CSS swing (1.1 s) and\n/// `TOLL_GAP_S` in src/types/task.ts, which releases one bat wave per stroke.\npub const TOLL_GAP: Duration = Duration::from_millis(1100);\n\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum SoundCmd {\n    Sonar,\n    Flutter,\n    Bell,\n    /// Strikes the hour (`tolls` strokes), then bell + flutter every ~4 s until `AlarmStop`.\n    AlarmStart { tolls: u8 },\n    AlarmStop,\n}\n\n/// Strokes a belfry strikes for an hour of the day (0..=23): 1 to 12, midnight and noon 12.\npub fn toll_count(hour24: u32) -> u8 {\n    match hour24 % 12 {\n        0 => 12,\n        h => h as u8,",
+    };
+    window.showTab = function(key) {
+      document.getElementById("codePane").textContent = FILES[key] || "";
+      for (const k of ["spec", "steer", "hook", "audio"]) {
+        document.getElementById("tab-" + k).classList.toggle("active", k === key);
+        document.getElementById("nav-" + k).classList.toggle("active", k === key);
+      }
+    };
+    window.showTab("spec");
+  </script>
+</body>
+</html>

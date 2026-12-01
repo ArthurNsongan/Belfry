@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Cargo test on Rust save",
+      "trigger": "PostFileSave",
+      "description": "Runs the Rust unit and property tests whenever a file under src-tauri is saved.",
+      "matcher": "src-tauri[\\\\/].*\\.rs$",
+      "action": {
+        "type": "command",
+        "command": "cargo test --manifest-path src-tauri/Cargo.toml --quiet",
+        "timeout": 600
+      }
+    }
+  ]
+}

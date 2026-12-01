@@ -1,0 +1,25 @@
+# Build output
+target/
+src-tauri/target/
+dist/
+node_modules/
+
+# Tauri generated schemas
+src-tauri/gen/schemas/
+
+# Local verification captures of the real desktop (may contain private windows)
+screenshots/desktop-*.png
+
+# Heavy rendered demo video & audio artifacts (>100MB GitHub limit)
+demo-video-neon/*.mp4
+demo-video-neon/*.wav
+demo-video-neon/clips_smooth/
+demo-video-neon/frames_tmp/
+
+# Local assistant/editor configs
+.claude/
+.DS_Store
+Thumbs.db
+*.log
+
+# NOTE: .kiro/ is intentionally tracked (specs, steering, hooks are part of the submission).

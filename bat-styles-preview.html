@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Belfry — Catalogue de Styles de Chauves-Souris</title>
+<style>
+  :root {
+    --bg: #0b0910;
+    --surface: #14101d;
+    --surface-2: #1c1629;
+    --border: #332545;
+    --text: #ece6f5;
+    --muted: #9b8cb0;
+    --accent: #ffb347;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at 50% 0%, #1d142c 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  header {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 28px 24px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #f3ecff;
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .btn-pill {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12.5px;
+    transition: all 0.15s ease;
+  }
+
+  .btn-pill:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .btn-pill.active {
+    background: #2b1f3d;
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .color-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.15s ease;
+  }
+
+  .color-dot:hover { transform: scale(1.15); }
+  .color-dot.active {
+    border-color: #fff;
+    box-shadow: 0 0 10px currentColor;
+  }
+
+  main {
+    max-width: 1320px;
+    margin: 24px auto 0;
+    padding: 0 24px;
+  }
+
+  /* Live Swarm Preview Banner */
+  .swarm-stage {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 26px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .swarm-stage-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .swarm-stage-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .swarm-stage-title span {
+    color: var(--accent);
+  }
+
+  .swarm-canvas-wrap {
+    width: 100%;
+    height: 165px;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: background 0.25s ease;
+  }
+
+  .swarm-canvas-wrap.dark-bg {
+    background: radial-gradient(ellipse at center, #1b1328 0%, #09070d 80%);
+  }
+
+  .swarm-canvas-wrap.light-bg {
+    background: linear-gradient(135deg, #e8ecf5 0%, #f6f7fb 50%, #dfe5f2 100%);
+  }
+
+  #swarmPreviewCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    position: relative;
+  }
+
+  .card:hover {
+    border-color: #553d75;
+    transform: translateY(-2px);
+  }
+
+  .card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  .card.current-style {
+    border-style: dashed;
+    opacity: 0.88;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .card-num {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+  }
+
+  .card-desc {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.06);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .previews {
+    display: grid;
+    grid-template-columns: 1fr 1fr 96px;
+    gap: 10px;
+  }
+
+  .preview-box {
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 6px 6px;
+    position: relative;
+    min-height: 114px;
+    transition: background 0.25s ease;
+  }
+
+  .preview-box.dark-bg {
+    background: radial-gradient(circle at 50% 50%, #1d152b 0%, #0a080f 100%);
+  }
+
+  .preview-box.light-bg {
+    background: #eef1f7;
+    border-color: #d0d7e5;
+  }
+
+  .preview-box.notch-bg {
+    background: linear-gradient(180deg, #171122 0%, #0b0812 100%);
+    justify-content: flex-start;
+    padding-top: 0;
+  }
+
+  .notch-rail {
+    width: 72%;
+    height: 3px;
+    background: #44315c;
+    border-radius: 0 0 3px 3px;
+    margin-bottom: 0;
+  }
+
+  .preview-label {
+    position: absolute;
+    bottom: 5px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    opacity: 0.85;
+  }
+
+  .preview-box.light-bg .preview-label {
+    color: #5a6375;
+  }
+
+  .hang-wrap {
+    margin-top: 0;
+    transform-origin: 50% 0;
+    animation: breathe 3s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(1.06); }
+  }
+
+  @keyframes blink {
+    0%, 91%, 100% { opacity: 1; }
+    94%, 97% { opacity: 0; }
+  }
+
+  .hang-wrap .eye {
+    animation: blink 4.5s steps(1, end) infinite;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  .btn-action {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-action:hover {
+    background: #281f3b;
+    border-color: #634987;
+  }
+
+  .btn-action.primary {
+    background: #2b1f3d;
+  }
+
+  .card.selected .btn-action.select-btn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #110b18;
+    font-weight: 700;
+  }
+
+  .btn-action.active-swarm {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Bottom selection bar */
+  .selection-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    background: rgba(20, 16, 29, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+    border-radius: 14px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 92vw;
+    z-index: 100;
+  }
+
+  .selection-text {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .selection-text strong {
+    color: var(--accent);
+  }
+
+  .copy-btn {
+    background: var(--accent);
+    color: #110b18;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .copy-btn:hover {
+    filter: brightness(1.08);
+  }
+
+  @media (max-width: 500px) {
+    .grid { grid-template-columns: 1fr; }
+    .previews { grid-template-columns: 1fr 1fr 82px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Belfry — Styles de Chauves-Souris</h1>
+    <p class="subtitle">Compare les 8 propositions (en vol sombre, en vol illuminé, suspendues dans la notch, et en essaim) puis sélectionne tes préférées.</p>
+  </div>
+
+  <div class="controls">
+    <div class="control-group">
+      <span>Couleur :</span>
+      <button class="color-dot active" data-color="#ffb347" data-name="Amber" style="background:#ffb347; color:#ffb347" title="Amber"></button>
+      <button class="color-dot" data-color="#7df9ff" data-name="Spectral" style="background:#7df9ff; color:#7df9ff" title="Spectral"></button>
+      <button class="color-dot" data-color="#ff3b3b" data-name="Blood" style="background:#ff3b3b; color:#ff3b3b" title="Blood"></button>
+    </div>
+
+    <div class="control-group">
+      <span>Fond :</span>
+      <button class="btn-pill active" id="bgDarkBtn">Nuit</button>
+      <button class="btn-pill" id="bgLightBtn">Bureau clair</button>
+    </div>
+
+    <div class="control-group">
+      <span>Vol :</span>
+      <button class="btn-pill active" id="animPlayBtn">Animé</button>
+      <button class="btn-pill" id="animSlowBtn">Ralenti</button>
+      <button class="btn-pill" id="animPauseBtn">Pause</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Live Swarm Preview -->
+  <section class="swarm-stage">
+    <div class="swarm-stage-header">
+      <div class="swarm-stage-title">
+        Aperçu en essaim (comme sur le bureau) : <span id="swarmStyleName">#1 — Gothique Classique</span>
+      </div>
+      <div style="font-size: 12px; color: var(--muted);">
+        Clique sur <strong>« Tester en essaim »</strong> sur n'importe quelle carte pour la voir former le texte ci-dessous.
+      </div>
+    </div>
+    <div class="swarm-canvas-wrap dark-bg" id="swarmWrap">
+      <canvas id="swarmPreviewCanvas"></canvas>
+    </div>
+  </section>
+
+  <!-- Style Cards Grid -->
+  <section class="grid" id="cardsGrid"></section>
+</main>
+
+<div class="selection-bar">
+  <div class="selection-text" id="selectionSummary">
+    Aucun style sélectionné — clique sur <strong>« Choisir ce style »</strong> sur tes favoris.
+  </div>
+  <button class="copy-btn" id="copySelectionBtn">Copier mon choix</button>
+</div>
+
+<script>
+// ============================================================================
+// BAT STYLE DEFINITIONS
+// Each style defines:
+//   - id, num, name, tag, desc
+//   - drawFlying(ctx, a, hex, lit): draws in unit space (wingspan ~ 1.0, centered at 0,0)
+//     where `a` is wing angle in [-1 (up), 1 (down)]
+//   - hangingSvg(hex): returns inner SVG markup for viewBox="0 0 36 42"
+// ============================================================================
+
+const STYLES = [
+  {
+    id: "current",
+    num: "Actuel",
+    name: "Style actuel (référence)",
+    tag: "Existant",
+    isCurrent: true,
+    desc: "Silhouette actuelle du projet : ailes arrondies simples et halo flou blanc quand illuminée.",
+    drawFlying(ctx, a, hex, lit) {
+      const p = new Path2D();
+      for (const side of [-1, 1]) {
+        const tipX = side * (0.5 - 0.1 * Math.abs(a));
+        const tipY = -0.04 + 0.3 * a;
+        const midY = -0.16 + 0.16 * a;
+        const bodyX = side * 0.06;
+        p.moveTo(bodyX, -0.06);
+        p.quadraticCurveTo(side * 0.3, midY - 0.1, tipX, tipY);
+        const end = { x: side * 0.07, y: 0.12 };
+        const pts = [
+          { x: tipX, y: tipY },
+          { x: tipX + (end.x - tipX) * 0.36, y: tipY + (end.y - tipY) * 0.5 + 0.04 },
+          { x: tipX + (end.x - tipX) * 0.68, y: tipY + (end.y - tipY) * 0.78 + 0.03 },
+          end,
+        ];
+        for (let i = 1; i < pts.length; i++) {
+          const s = pts[i - 1], e = pts[i];
+          p.quadraticCurveTo((s.x + e.x) / 2, (s.y + e.y) / 2 - 0.07, e.x, e.y);
+        }
+        p.closePath();
+      }
+      p.ellipse(0, 0.03, 0.07, 0.13, 0, 0, Math.PI * 2);
+      p.moveTo(0.055, -0.09);
+      p.arc(0, -0.09, 0.055, 0, Math.PI * 2);
+      p.moveTo(-0.05, -0.12); p.lineTo(-0.035, -0.21); p.lineTo(-0.012, -0.13); p.closePath();
+      p.moveTo(0.05, -0.12); p.lineTo(0.035, -0.21); p.lineTo(0.012, -0.13); p.closePath();
+
+      if (!lit) {
+        ctx.fillStyle = "#0b0910";
+        ctx.fill(p);
+        ctx.globalAlpha = 0.45;
+        ctx.strokeStyle = hex;
+        ctx.lineWidth = 0.03;
+        ctx.stroke(p);
+      } else {
+        ctx.shadowColor = hex;
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = hex;
+        ctx.fill(p);
+        ctx.shadowBlur = 6;
+        ctx.fill(p);
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 0.55;
+        ctx.fillStyle = "#ffffff";
+        ctx.save();
+        ctx.scale(0.8, 0.8);
+        ctx.fill(p);
+        ctx.restore();
+      }
+    },
+    hangingSvg(hex) {
+      return `
+        <path fill="#050407" stroke="${hex}" stroke-width="0.9" stroke-opacity="0.65"
+          d="M15.5 0 L16.6 5.4 L19.4 5.4 L20.5 0 L21.6 6.1 C27.9 8.1 31.7 14.4 31.3 22.5 C31 27 28.1 28.1 26.6 26.3 C26.3 31.5 23.4 36.5 21.2 37.8 L20.2 41 L18 38.9 L15.8 41 L14.8 37.8 C12.6 36.5 9.7 31.5 9.4 26.3 C7.9 28.1 5 27 4.7 22.5 C4.3 14.4 8.1 8.1 14.4 6.1 Z"/>
+        <circle class="eye" cx="14.9" cy="31" r="1.6" fill="${hex}"/>
+        <circle class="eye" cx="21.1" cy="31" r="1.6" fill="${hex}"/>
+      `;
+    }
+  },
+
+  // 1. GOTHIQUE CLASSIQUE
+  {
+    id: "gothic-heraldic",
+    num: "Style #1",
+    name: "Gothique Classique",
+    tag: "Castlevania / Héraldique",
+    desc: "Ailes arquées nerveuses avec griffe au poignet, 4 festons acérés, oreilles fines et queue pointue. Silhouette sombre nette entourée d'un liseré lumineux.",
+    drawFlying(ctx, a, hex, lit) {
+      const p = new Path2D();
+      const flap = a * 0.28;
+      const spread = 1 - 0.14 * Math.abs(a);
+
+      // Build unified sharp heraldic bat silhouette
+      p.moveTo(0, -0.17);
+      // Right ear
+      p.lineTo(0.035, -0.25);
+      p.lineTo(0.062, -0.14);
+      // Right shoulder -> thumb claw -> wingtip
+      const wx = 0.24 * spread, wy = -0.23 + flap * 0.45;
+      const tx = 0.54 * spread, ty = -0.10 + flap;
+      p.quadraticCurveTo(0.14 * spread, -0.17 + flap * 0.2, wx, wy);
+      // Thumb hook
+      p.lineTo(wx + 0.02, wy - 0.055);
+      p.lineTo(wx + 0.045, wy - 0.005);
+      // Outer leading edge to sharp wingtip
+      p.quadraticCurveTo(0.42 * spread, -0.22 + flap * 0.72, tx, ty);
+      // 3 crisp concave scallops back to tail
+      const f1x = 0.37 * spread, f1y = 0.10 + flap * 0.65;
+      const f2x = 0.22 * spread, f2y = 0.15 + flap * 0.35;
+      const f3x = 0.10 * spread, f3y = 0.16 + flap * 0.12;
+      p.quadraticCurveTo(0.43 * spread, -0.02 + flap * 0.8, f1x, f1y);
+      p.quadraticCurveTo(0.28 * spread, 0.05 + flap * 0.48, f2x, f2y);
+      p.quadraticCurveTo(0.15 * spread, 0.09 + flap * 0.2, f3x, f3y);
+      // Pointed tail
+      p.quadraticCurveTo(0.04, 0.19, 0, 0.26);
+      // Mirror left side
+      p.quadraticCurveTo(-0.04, 0.19, -f3x, f3y);
+      p.quadraticCurveTo(-0.15 * spread, 0.09 + flap * 0.2, -f2x, f2y);
+      p.quadraticCurveTo(-0.28 * spread, 0.05 + flap * 0.48, -f1x, f1y);
+      p.quadraticCurveTo(-0.43 * spread, -0.02 + flap * 0.8, -tx, ty);
+      p.quadraticCurveTo(-0.42 * spread, -0.22 + flap * 0.72, -(wx + 0.045), wy - 0.005);
+      p.lineTo(-(wx + 0.02), wy - 0.055);
+      p.lineTo(-wx, wy);
+      p.quadraticCurveTo(-0.14 * spread, -0.17 + flap * 0.2, -0.062, -0.14);
+      p.lineTo(-0.035, -0.25);
+      p.closePath();
+
+      if (!lit) {
+        ctx.fillStyle = "#09070f";
+        ctx.fill(p);
+        ctx.strokeStyle = hex;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 0.022;
+        ctx.stroke(p);
+      } else {
+        ctx.shadowColor = hex;
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = hex;
+        ctx.fill(p);
+        ctx.shadowBlur = 0;
+        // Crisp dark inner silhouette so the gothic shape stays razor-sharp!
+        ctx.save();
+        ctx.scale(0.84, 0.84);
+        ctx.fillStyle = "#120c1c";
+        ctx.globalAlpha = 0.75;
+        ctx.fill(p);
+        ctx.restore();
+        // Glowing rim
+        ctx.strokeStyle = "#ffffff";
+        ctx.globalAlpha = 0.7;
+        ctx.lineWidth = 0.018;
+        ctx.stroke(p);
+      }
+      // Tiny glowing eyes
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = lit ? "#ffffff" : hex;
+      ctx.beginPath();
+      ctx.arc(-0.022, -0.11, 0.014, 0, Math.PI * 2);
+      ctx.arc(0.022, -0.11, 0.014, 0, Math.PI * 2);
+      ctx.fill();
+    },
+    hangingSvg(hex) {
+      return `
+        <path fill="#08060e" stroke="${hex}" stroke-width="1.1" stroke-opacity="0.85"
+          d="M15 0 L16.2 5 L19.8 5 L21 0 L21.5 6.5 L29 12 L27 25 L23 33 L21.5 39.5 L18 35.5 L14.5 39.5 L13 33 L9 25 L7 12 L14.5 6.5 Z"/>
+        <path fill="none" stroke="${hex}" stroke-width="0.7" stroke-opacity="0.45" d="M18 9 L18 33 M14.5 11 L13 28 M21.5 11 L23 28"/>
+        <polygon class="eye" points="14,31 16.5,32 14.5,33" fill="${hex}"/>
+        <polygon class="eye" points="22,31 19.5,32 21.5,33" fill="${hex}"/>
+      `;
+    }
+  },
+
+  // 2. ORIGAMI / LOW-POLY GÉOMÉTRIQUE
+  {
+    id: "origami-poly",
+    num: "Style #2",
+    name: "Origami / Low-Poly",
+    tag: "Géométrique / Cristal",
+    desc: "Facettes triangulaires nettes et anguleuses, style papier plié ou cristal taillé. Ultra lisible en petit format et très moderne.",
+    drawFlying(ctx, a, hex, lit) {
+      const flap = a * 0.28;
+      const sp = 1 - 0.13 * Math.abs(a);
+
+      const facets = [];
+      for (const s of [-1, 1]) {
+        const sh = [s * 0.06, -0.08];
+        const wr = [s * 0.25 * sp, -0.22 + flap * 0.45];
+        const tip = [s * 0.52 * sp, -0.05 + flap];
+        const m1 = [s * 0.34 * sp, 0.12 + flap * 0.6];
+        const m2 = [s * 0.17 * sp, 0.14 + flap * 0.25];
+        const hip = [s * 0.06, 0.11];
+
+        facets.push({ pts: [sh, wr, m2], shade: 0.15 });
+        facets.push({ pts: [wr, tip, m1], shade: 0.35 });
+        facets.push({ pts: [wr, m1, m2], shade: 0.05 });
+        facets.push({ pts: [sh, m2, hip], shade: 0.25 });
+      }
+      // Body & head diamonds
+      facets.push({ pts: [[0, -0.17], [0.06, -0.08], [0, 0.21], [-0.06, -0.08]], shade: 0.45 });
+      facets.push({ pts: [[-0.055, -0.12], [-0.04, -0.24], [-0.01, -0.15]], shade: 0.5 });
+      facets.push({ pts: [[0.055, -0.12], [0.04, -0.24], [0.01, -0.15]], shade: 0.5 });
+
+      if (lit) {
+        ctx.shadowColor = hex;
+        ctx.shadowBlur = 12;
+      }
+
+      for (const f of facets) {
+        ctx.beginPath();
+        ctx.moveTo(f.pts[0][0], f.pts[0][1]);
+        for (let i = 1; i < f.pts.length; i++) ctx.lineTo(f.pts[i][0], f.pts[i][1]);
+        ctx.closePath();
+
+        if (!lit) {
+          ctx.fillStyle = "#0e0a16";
+          ctx.fill();
+          ctx.fillStyle = hex;
+          ctx.globalAlpha = f.shade * 0.35;
+          ctx.fill();
+          ctx.globalAlpha = 0.65;
+          ctx.strokeStyle = hex;
+          ctx.lineWidth = 0.018;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = hex;
+          ctx.globalAlpha = 0.68 + f.shade * 0.32;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#ffffff";
+          ctx.globalAlpha = 0.65;
+          ctx.lineWidth = 0.016;
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    },
+    hangingSvg(hex) {
+      return `
+        <polygon fill="#0d0916" stroke="${hex}" stroke-width="1" points="16,0 18,6 20,0 22,7 30,15 24,33 18,36 12,33 6,15 14,7"/>
+        <polygon fill="${hex}" fill-opacity="0.18" stroke="${hex}" stroke-width="0.7" points="18,7 30,15 18,26"/>
+        <polygon fill="${hex}" fill-opacity="0.08" stroke="${hex}" stroke-width="0.7" points="18,7 6,15 18,26"/>
+        <polygon fill="#0d0916" stroke="${hex}" stroke-width="0.9" points="13,33 15,40 18,35 21,40 23,33"/>
+        <polygon class="eye" points="14.5,31 16.5,31 15.5,33" fill="${hex}"/>
+        <polygon class="eye" points="21.5,31 19.5,31 20.5,33" fill="${hex}"/>
+      `;
+    }
+  },
+
+  // 3. VAMPIRE / GARGOUILLE (DARK FANTASY)
+  {
+    id: "vampire-demon",
+    num: "Style #3",
+    name: "Vampire / Gargouille",
+    tag: "Dark Fantasy / Menacing",
+    desc: "Grandes ailes démoniaques recourbées vers le bas, nervures lumineuses façon membrane d'aile, oreilles en cornes et regard féroce.",
+    drawFlying(ctx, a, hex, lit) {
+      const flap = a * 0.3;
+      const sp = 1 - 0.14 * Math.abs(a);
+      const p = new Path2D();
+
+      p.moveTo(0, -0.15);
+      // Swept demonic ears
+      p.lineTo(0.06, -0.26);
+      p.lineTo(0.075, -0.13);
+      // High arched bony wrist
+      const wx = 0.22 * sp, wy = -0.27 + flap * 0.4;
+      const tx = 0.55 * sp, ty = 0.02 + flap;
+      p.quadraticCurveTo(0.14 * sp, -0.22 + flap * 0.2, wx, wy);
+      p.lineTo(wx + 0.03, wy - 0.07); // dramatic spike
+      p.lineTo(wx + 0.055, wy + 0.02);
+      p.quadraticCurveTo(0.45 * sp, -0.20 + flap * 0.7, tx, ty);
+      // Deep jagged scallops
+      const f1x = 0.36 * sp, f1y = 0.16 + flap * 0.65;
+      const f2x = 0.20 * sp, f2y = 0.19 + flap * 0.32;
+      const f3x = 0.08, f3y = 0.17 + flap * 0.1;
+      p.quadraticCurveTo(0.41 * sp, 0.02 + flap * 0.78, f1x, f1y);
+      p.quadraticCurveTo(0.26 * sp, 0.06 + flap * 0.45, f2x, f2y);
+      p.quadraticCurveTo(0.13 * sp, 0.09 + flap * 0.2, f3x, f3y);
+      p.lineTo(0, 0.27);
+      // Mirror
+      p.lineTo(-f3x, f3y);
+      p.quadraticCurveTo(-0.13 * sp, 0.09 + flap * 0.2, -f2x, f2y);
+      p.quadraticCurveTo(-0.26 * sp, 0.06 + flap * 0.45, -f1x, f1y);
+      p.quadraticCurveTo(-0.41 * sp, 0.02 + flap * 0.78, -tx, ty);
+      p.quadraticCurveTo(-0.45 * sp, -0.20 + flap * 0.7, -(wx + 0.055), wy + 0.02);
+      p.lineTo(-(wx + 0.03), wy - 0.07);
+      p.lineTo(-wx, wy);
+      p.quadraticCurveTo(-0.14 * sp, -0.22 + flap * 0.2, -0.075, -0.13);
+      p.lineTo(-0.06, -0.26);
+      p.closePath();
+
+      if (lit) {
+        ctx.shadowColor = hex;
+        ctx.shadowBlur = 15;
+        ctx.fillStyle = "#160c1f";
+        ctx.fill(p);
+        ctx.strokeStyle = hex;
+        ctx.lineWidth = 0.035;
+        ctx.stroke(p);
+        ctx.shadowBlur = 0;
+        // Glowing wing-finger veins
+        ctx.strokeStyle = hex;
+        ctx.globalAlpha = 0.9;
+        ctx.lineWidth = 0.018;
+        for (const s of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(s * wx, wy + 0.02); ctx.lineTo(s * f1x, f1y);
+          ctx.moveTo(s * wx, wy + 0.02); ctx.lineTo(s * f2x, f2y);
+          ctx.moveTo(s * wx, wy + 0.02); ctx.lineTo(s * tx, ty);
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = "#07050c";
+        ctx.fill(p);
+        ctx.strokeStyle = hex;
+        ctx.globalAlpha = 0.5;
+        ctx.lineWidth = 0.02;
+        ctx.stroke(p);
+      }
+      // Fierce eyes
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = lit ? "#ffffff" : hex;
+      ctx.beginPath();
+      ctx.moveTo(-0.04, -0.12); ctx.lineTo(-0.012, -0.10); ctx.lineTo(-0.035, -0.09); ctx.closePath();
+      ctx.moveTo(0.04, -0.12); ctx.lineTo(0.012, -0.10); ctx.lineTo(0.035, -0.09); ctx.closePath();
+      ctx.fill();
+    },
+    hangingSvg(hex) {
+      return `
+        <path fill="#07050c" stroke="${hex}" stroke-width="1.15"
+          d="M14.5 0 L16 6 L20 6 L21.5 0 L22 7 C28 9 33 14 31 24 C29 29 25 32 23.5 34 L25 41 L18 36 L11 41 L12.5 34 C11 32 7 29 5 24 C3 14 8 9 14 7 Z"/>
+        <path fill="none" stroke="${hex}" stroke-width="0.7" stroke-opacity="0.55" d="M10 15 L15 31 M26 15 L21 31"/>
+        <polygon class="eye" points="13,30 17,32 14,33" fill="${hex}"/>
+        <polygon class="eye" points="23,30 19,32 22,33" fill="${hex}"/>
+      `;
+    }
+  },
+
+  // 4. ÉPURÉ / MINIMALISTE VECTORIEL (EMBLÈME)
+  {
+    id: "sleek-emblem",
+    num: "Style #4",
+    name: "Épuré / Emblème",
+    tag: "Iconique / Ultra-lisible",
+    desc: "Silhouette vectorielle lisse et parfaitement équilibrée, inspirée des emblèmes iconiques. Zéro bruit visuel, lisibilité maximale en essaim.",
+    drawFlying(ctx, a, hex, lit) {
+      const flap = a * 0.24;
+      const sp = 1 - 0.1 * Math.abs(a);
+      const p = new Path2D();
+
+      p.moveTo(0, -0.13);
+      p.lineTo(0.045, -0.21);
+      p.lineTo(0.06, -0.11);
+      // Smooth sweeping emblem wing
+      p.bezierCurveTo(0.14 * sp, -0.10, 0.24 * sp, -0.22 + flap * 0.5, 0.50 * sp, -0.12 + flap);
+      p.bezierCurveTo(0.42 * sp, 0.02 + flap * 0.75, 0.34 * sp, 0.08 + flap * 0.5, 0.28 * sp, 0.13 + flap * 0.4);
+      p.bezierCurveTo(0.22 * sp, 0.04 + flap * 0.3, 0.15 * sp, 0.06 + flap * 0.2, 0.11 * sp, 0.14 + flap * 0.15);
+      p.bezierCurveTo(0.06, 0.09, 0.03, 0.14, 0, 0.22);
+      // Mirror
+      p.bezierCurveTo(-0.03, 0.14, -0.06, 0.09, -0.11 * sp, 0.14 + flap * 0.15);
+      p.bezierCurveTo(-0.15 * sp, 0.06 + flap * 0.2, -0.22 * sp, 0.04 + flap * 0.3, -0.28 * sp, 0.13 + flap * 0.4);
+      p.bezierCurveTo(-0.34 * sp, 0.08 + flap * 0.5, -0.42 * sp, 0.02 + flap * 0.75, -0.50 * sp, -0.12 + flap);
+      p.bezierCurveTo(-0.24 * sp, -0.22 + flap * 0.5, -0.14 * sp, -0.10, -0.06, -0.11);
+      p.lineTo(-0.045, -0.21);
+      p.closePath();
+
+      if (!lit) {
+        ctx.fillStyle = "#0a0810";
+        ctx.fill(p);
+        ctx.strokeStyle = hex;
+        ctx.globalAlpha = 0.5;
+        ctx.lineWidth = 0.024;
+        ctx.stroke(p);
+      } else {
+        ctx.shadowColor = hex;
+        ctx.shadowBlur = 11;
+        ctx.fillStyle = hex;
+        ctx.fill(p);
+        ctx.shadowBlur = 0;
+        // Subtle glossy sheen
+        ctx.strokeStyle = "#fff8ee";
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 0.02;
+        ctx.stroke(p);
+      }
+    },
+    hangingSvg(hex) {
+      return `
+        <path fill="#090710" stroke="${hex}" stroke-width="1.15" stroke-opacity="0.85"
+          d="M16 0 L16.8 5 L19.2 5 L20 0 L20.8 6 C27 8 29.5 16 28 25 C26.5 31 23 34 21 36 L20 40 L18 37.5 L16 40 L15 36 C13 34 9.5 31 8 25 C6.5 16 9 8 15.2 6 Z"/>
+        <circle class="eye" cx="15" cy="31.5" r="1.4" fill="${hex}"/>
+        <circle class="eye" cx="21" cy="31.5" r="1.4" fill="${hex}"/>
+      `;
+    }
+  },
+
+  // 5. MIGNON / CHIBI GOTHIQUE
+  {
+    id: "cute-chibi",
+    num: "Style #5",
+    name: "Mignon / Chibi Gothique",
+    tag: "Compagnon de bureau",
+    desc: "Petit corps rond et attachant, grandes oreilles expressives, ailes compactes et grands yeux lumineux. Un côté mascotte gothique adorable.",
+    drawFlying(ctx, a, hex, lit) {
+      const flap = a * 0.25;
+      const sp = 1 - 0.1 * Math.abs(a);
+      const wings = new Path2D();
+
+      for (const s of [-1, 1]) {
+        wings.moveTo(s * 0.09, -0.03);
+        wings.quadraticCurveTo(s * 0.28 * sp, -0.22 + flap * 0.6, s * 0.44 * sp, -0.05 + flap);
+        wings.quadraticCurveTo(s * 0.36 * sp, 0.09 + flap * 0.6, s * 0.29 * sp, 0.11 + flap * 0.45);
+        wings.quadraticCurveTo(s * 0.22 * sp, 0.06 + flap * 0.25, s * 0.16 * sp, 0.13 + flap * 0.2);
+        wings.quadraticCurveTo(s * 0.12 * sp, 0.08, s * 0.09, 0.11);
+        wings.closePath();
+      }
+
+      const body = new Path2D();
+      body.ellipse(0, 0.01, 0.12, 0.135, 0, 0, Math.PI * 2);
+      // Big cute ears
+      body.moveTo(-0.10, -0.07);
+      body.quadraticCurveTo(-0.13, -0.25, -0.05, -0.22);
+      body.quadraticCurveTo(-0.02, -0.15, -0.02, -0.11);
+      body.closePath();
+      body.moveTo(0.10, -0.07);
+      body.quadraticCurveTo(0.13, -0.25, 0.05, -0.22);
+      body.quadraticCurveTo(0.02, -0.15, 0.02, -0.11);
+      body.closePath();
+
+      if (lit) {
+        ctx.shadowColor = hex;
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = hex;
+        ctx.fill(wings);
+        ctx.fill(body);
+        ctx.shadowBlur = 0;
+        // Soft darker body belly for contrast
+        ctx.fillStyle = "#1b1229";
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath();
+        ctx.ellipse(0, 0.01, 0.095, 0.105, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = "#120d1c";
+        ctx.fill(wings);
+        ctx.fill(body);
+        ctx.strokeStyle = hex;
+        ctx.globalAlpha = 0.65;
+        ctx.lineWidth = 0.024;
+        ctx.stroke(wings);
+        ctx.stroke(body);
+      }
+
+      // Big expressive glowing eyes
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = lit ? "#ffffff" : hex;
+      ctx.beginPath();
+      ctx.arc(-0.042, -0.02, 0.028, 0, Math.PI * 2);
+      ctx.arc(0.042, -0.02, 0.028, 0, Math.PI * 2);
+      ctx.fill();
+      // Tiny eye sparkle
+      ctx.fillStyle = lit ? hex : "#ffffff";
+      ctx.beginPath();
+      ctx.arc(-0.05, -0.03, 0.01, 0, Math.PI * 2);
+      ctx.arc(0.034, -0.03, 0.01, 0, Math.PI * 2);
+      ctx.fill();
+    },
+    hangingSvg(hex) {
+      return `
+        <path fill="#120d1c" stroke="${hex}" stroke-width="1.2"
+          d="M15 0 L16 5 L20 5 L21 0 L21.5 6 C27.5 8 30 15 29 23 C28 30 25 34 23 35 L25 41 L19.5 36.5 L16.5 36.5 L11 41 L13 35 C11 34 8 30 7 23 C6 15 8.5 8 14.5 6 Z"/>
+        <circle class="eye" cx="13.8" cy="29.5" r="2.4" fill="${hex}"/>
+        <circle class="eye" cx="22.2" cy="29.5" r="2.4" fill="${hex}"/>
+        <circle class="eye" cx="13" cy="28.7" r="0.8" fill="#ffffff"/>
+        <circle class="eye" cx="21.4" cy="28.7" r="0.8" fill="#ffffff"/>
+      `;
+    }
+  },
+
+  // 6. SPECTRAL / CALLIGRAPHIE ENCRE
+  {
+    id: "ink-spectral",
+    num: "Style #6",
+    name: "Spectral / Encre",
+    tag: "Poétique / Calligraphie",
+    desc: "Coups de pinceau fluides et effilés, pointes d'ailes vaporeuses, halo éthéré translucide. Évoque l'encre de Chine et les ombres mouvantes.",
+    drawFlying(ctx, a, hex, lit) {
+      const flap = a * 0.32;
+      const sp = 1 - 0.15 * Math.abs(a);
+
+      ctx.save();
+      if (lit) {
+        ctx.shadowColor = hex;
+        ctx.shadowBlur = 16;
+      }
+
+      // Main calligraphic sweeping stroke
+      const p = new Path2D();
+      p.moveTo(0, -0.14);
+      p.quadraticCurveTo(0.025, -0.22, 0.045, -0.12);
+      p.bezierCurveTo(0.18 * sp, -0.22 + flap * 0.35, 0.36 * sp, -0.26 + flap * 0.7, 0.56 * sp, -0.04 + flap);
+      // Tapered wispy return
+      p.bezierCurveTo(0.42 * sp, -0.08 + flap * 0.75, 0.31 * sp, 0.08 + flap * 0.45, 0.21 * sp, 0.06 + flap * 0.3);
+      p.quadraticCurveTo(0.12 * sp, 0.04 + flap * 0.15, 0.06, 0.15);
+      p.quadraticCurveTo(0.02, 0.22, 0, 0.29);
+      // Mirror
+      p.quadraticCurveTo(-0.02, 0.22, -0.06, 0.15);
+      p.quadraticCurveTo(-0.12 * sp, 0.04 + flap * 0.15, -0.21 * sp, 0.06 + flap * 0.3);
+      p.bezierCurveTo(-0.31 * sp, 0.08 + flap * 0.45, -0.42 * sp, -0.08 + flap * 0.75, -0.56 * sp, -0.04 + flap);
+      p.bezierCurveTo(-0.36 * sp, -0.26 + flap * 0.7, -0.18 * sp, -0.22 + flap * 0.35, -0.045, -0.12);
+      p.quadraticCurveTo(-0.025, -0.22, 0, -0.14);
+      p.closePath();
+
+      if (!lit) {
+        ctx.fillStyle = "#0a0712";
+        ctx.globalAlpha = 0.92;
+        ctx.fill(p);
+        ctx.strokeStyle = hex;
+        ctx.globalAlpha = 0.42;
+        ctx.lineWidth = 0.018;
+        ctx.stroke(p);
+      } else {
+        // Translucent spectral gradient fill
+        const grad = ctx.createRadialGradient(0, 0, 0.02, 0, 0, 0.55);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.35, hex);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = grad;
+        ctx.globalAlpha = 0.95;
+        ctx.fill(p);
+        ctx.strokeStyle = hex;
+        ctx.globalAlpha = 0.85;
+        ctx.lineWidth = 0.016;
+        ctx.stroke(p);
+      }
+      ctx.restore();
+    },
+    hangingSvg(hex) {
+      return `
+        <path fill="#0a0712" stroke="${hex}" stroke-width="1" stroke-opacity="0.7"
+          d="M16.5 0 Q17.5 6 18 6 Q18.5 6 19.5 0 Q22 8 27 15 Q29 24 22 33 Q20 37 19.5 41 Q18 37 16.5 41 Q16 37 14 33 Q7 24 9 15 Q14 8 16.5 0 Z"/>
+        <circle class="eye" cx="15.5" cy="31" r="1.2" fill="${hex}"/>
+        <circle class="eye" cx="20.5" cy="31" r="1.2" fill="${hex}"/>
+      `;
+    }
+  },
+
+  // 7. NÉON CYBER-GOTH (WIREFRAME)
+  {
+    id: "neon-cybergoth",
+    num: "Style #7",
+    name: "Néon Cyber-Goth",
+    tag: "Fils lumineux / Tech-Goth",
+    desc: "Cœur noir profond traversé par un contour néon net et une armature d'ailes lumineuse. Superbe contraste sur fond sombre comme clair.",
+    drawFlying(ctx, a, hex, lit) {
+      const flap = a * 0.27;
+      const sp = 1 - 0.12 * Math.abs(a);
+
+      const p = new Path2D();
+      p.moveTo(0, -0.14);
+      p.lineTo(0.04, -0.23);
+      p.lineTo(0.06, -0.11);
+      const wx = 0.24 * sp, wy = -0.22 + flap * 0.45;
+      const tx = 0.52 * sp, ty = -0.06 + flap;
+      const f1x = 0.35 * sp, f1y = 0.12 + flap * 0.6;
+      const f2x = 0.19 * sp, f2y = 0.15 + flap * 0.3;
+      p.lineTo(wx, wy);
+      p.lineTo(tx, ty);
+      p.quadraticCurveTo(0.41 * sp, 0.01 + flap * 0.72, f1x, f1y);
+      p.quadraticCurveTo(0.26 * sp, 0.06 + flap * 0.42, f2x, f2y);
+      p.quadraticCurveTo(0.11 * sp, 0.09 + flap * 0.15, 0, 0.22);
+      // Mirror
+      p.quadraticCurveTo(-0.11 * sp, 0.09 + flap * 0.15, -f2x, f2y);
+      p.quadraticCurveTo(-0.26 * sp, 0.06 + flap * 0.42, -f1x, f1y);
+      p.quadraticCurveTo(-0.41 * sp, 0.01 + flap * 0.72, -tx, ty);
+      p.lineTo(-wx, wy);
+      p.lineTo(-0.06, -0.11);
+      p.lineTo(-0.04, -0.23);
+      p.closePath();
+
+      // Dark void core
+      ctx.fillStyle = lit ? "rgba(10, 7, 18, 0.85)" : "rgba(8, 6, 14, 0.92)";
+      ctx.fill(p);
+
+      // Neon wireframe outline
+      if (lit) {
+        ctx.shadowColor = hex;
+        ctx.shadowBlur = 14;
+      }
+      ctx.strokeStyle = hex;
+      ctx.lineWidth = lit ? 0.036 : 0.026;
+      ctx.lineJoin = "miter";
+      ctx.stroke(p);
+
+      // Inner skeletal struts
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = lit ? "#ffffff" : hex;
+      ctx.globalAlpha = lit ? 0.85 : 0.45;
+      ctx.lineWidth = 0.014;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(s * wx, wy); ctx.lineTo(s * f1x, f1y);
+        ctx.moveTo(s * wx, wy); ctx.lineTo(s * f2x, f2y);
+        ctx.stroke();
+      }
+      // Spine core dot
+      ctx.fillStyle = lit ? "#ffffff" : hex;
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(0, -0.02, 0.025, 0, Math.PI * 2);
+      ctx.fill();
+    },
+    hangingSvg(hex) {
+      return `
+        <path fill="#07050c" stroke="${hex}" stroke-width="1.5"
+          d="M15.5 0 L16.5 6 L19.5 6 L20.5 0 L21.5 7 L29.5 15 L25 32 L21 35 L20 40 L18 36.5 L16 40 L15 35 L11 32 L6.5 15 L14.5 7 Z"/>
+        <path fill="none" stroke="${hex}" stroke-width="0.9" stroke-opacity="0.7" d="M18 7 L18 35 M14.5 7 L11 32 M21.5 7 L25 32"/>
+        <rect class="eye" x="14" y="30" width="2.8" height="1.6" rx="0.6" fill="${hex}"/>
+        <rect class="eye" x="19.2" y="30" width="2.8" height="1.6" rx="0.6" fill="${hex}"/>
+      `;
+    }
+  },
+
+  // 8. ANATOMIQUE / GRAVURE ANCIENNE
+  {
+    id: "anatomical-etching",
+    num: "Style #8",
+    name: "Anatomique / Gravure",
+    tag: "Naturaliste / Réaliste",
+    desc: "Proportions réelles de chiroptère : longs doigts d'aile articulés, membrane caudale authentique et battement naturel plus organique.",
+    drawFlying(ctx, a, hex, lit) {
+      const flap = a * 0.29;
+      const elbowY = -0.10 + flap * 0.35;
+      const wristX = 0.21 * (1 - 0.1 * Math.abs(a));
+      const wristY = -0.21 + flap * 0.5;
+      const sp = 1 - 0.16 * Math.abs(a);
+
+      const p = new Path2D();
+      // Naturalistic head & ears
+      p.moveTo(0, -0.14);
+      p.quadraticCurveTo(0.02, -0.16, 0.035, -0.22);
+      p.quadraticCurveTo(0.055, -0.17, 0.05, -0.11);
+      // Forearm -> wrist -> thumb
+      p.quadraticCurveTo(0.12 * sp, elbowY - 0.04, wristX, wristY);
+      p.lineTo(wristX + 0.015, wristY - 0.045);
+      p.lineTo(wristX + 0.032, wristY - 0.005);
+      // Elongated 3rd finger (wingtip)
+      const tipX = 0.54 * sp, tipY = -0.09 + flap;
+      p.quadraticCurveTo(0.40 * sp, -0.21 + flap * 0.78, tipX, tipY);
+      // 4th finger, 5th finger, foot, tail membrane (uropatagium)
+      const d4x = 0.42 * sp, d4y = 0.07 + flap * 0.72;
+      const d5x = 0.25 * sp, d5y = 0.16 + flap * 0.4;
+      const footX = 0.08, footY = 0.19;
+      p.quadraticCurveTo(0.47 * sp, -0.01 + flap * 0.8, d4x, d4y);
+      p.quadraticCurveTo(0.32 * sp, 0.08 + flap * 0.5, d5x, d5y);
+      p.quadraticCurveTo(0.15 * sp, 0.13 + flap * 0.2, footX, footY);
+      p.quadraticCurveTo(0.03, 0.18, 0, 0.24);
+      // Mirror left
+      p.quadraticCurveTo(-0.03, 0.18, -footX, footY);
+      p.quadraticCurveTo(-0.15 * sp, 0.13 + flap * 0.2, -d5x, d5y);
+      p.quadraticCurveTo(-0.32 * sp, 0.08 + flap * 0.5, -d4x, d4y);
+      p.quadraticCurveTo(-0.47 * sp, -0.01 + flap * 0.8, -tipX, tipY);
+      p.quadraticCurveTo(-0.40 * sp, -0.21 + flap * 0.78, -(wristX + 0.032), wristY - 0.005);
+      p.lineTo(-(wristX + 0.015), wristY - 0.045);
+      p.lineTo(-wristX, wristY);
+      p.quadraticCurveTo(-0.12 * sp, elbowY - 0.04, -0.05, -0.11);
+      p.quadraticCurveTo(-0.055, -0.17, -0.035, -0.22);
+      p.quadraticCurveTo(-0.02, -0.16, 0, -0.14);
+      p.closePath();
+
+      if (lit) {
+        ctx.shadowColor = hex;
+        ctx.shadowBlur = 13;
+        ctx.fillStyle = hex;
+        ctx.globalAlpha = 0.88;
+        ctx.fill(p);
+        ctx.shadowBlur = 0;
+        // Subtle darker anatomical wing bones
+        ctx.strokeStyle = "#160e20";
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 0.015;
+        for (const s of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(s * 0.04, -0.08);
+          ctx.lineTo(s * wristX, wristY + 0.01);
+          ctx.lineTo(s * tipX, tipY);
+          ctx.moveTo(s * wristX, wristY + 0.01); ctx.lineTo(s * d4x, d4y);
+          ctx.moveTo(s * wristX, wristY + 0.01); ctx.lineTo(s * d5x, d5y);
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = "#0b0910";
+        ctx.fill(p);
+        ctx.strokeStyle = hex;
+        ctx.globalAlpha = 0.48;
+        ctx.lineWidth = 0.016;
+        ctx.stroke(p);
+        // Fine anatomical finger lines
+        ctx.globalAlpha = 0.25;
+        for (const s of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(s * wristX, wristY + 0.01); ctx.lineTo(s * d4x, d4y);
+          ctx.moveTo(s * wristX, wristY + 0.01); ctx.lineTo(s * d5x, d5y);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    },
+    hangingSvg(hex) {
+      return `
+        <path fill="#0b0910" stroke="${hex}" stroke-width="1" stroke-opacity="0.75"
+          d="M15.2 0 L16.2 4.8 L19.8 4.8 L20.8 0 L21.4 5.8 C25 7.5 27.2 13 26.5 21 C26 26.5 24 31 22 33.5 L21.5 39.5 L18.8 36 L17.2 36 L14.5 39.5 L14 33.5 C12 31 10 26.5 9.5 21 C8.8 13 11 7.5 14.6 5.8 Z"/>
+        <path fill="none" stroke="${hex}" stroke-width="0.65" stroke-opacity="0.4" d="M12.5 11 C14 19 15 26 14.5 32 M23.5 11 C22 19 21 26 21.5 32"/>
+        <circle class="eye" cx="15.4" cy="31.5" r="1.2" fill="${hex}"/>
+        <circle class="eye" cx="20.6" cy="31.5" r="1.2" fill="${hex}"/>
+      `;
+    }
+  }
+];
+
+// ============================================================================
+// APP STATE
+// ============================================================================
+let currentColor = "#ffb347";
+let currentBg = "dark"; // "dark" | "light"
+let animSpeed = 1;      // 1 = normal, 0.25 = slow, 0 = paused
+let activeSwarmStyleId = "gothic-heraldic";
+const selectedIds = new Set();
+
+const cardCanvases = []; // { style, darkCtx, litCtx, dpr }
+
+// ============================================================================
+// BUILD CARDS
+// ============================================================================
+function buildCards() {
+  const grid = document.getElementById("cardsGrid");
+  grid.innerHTML = "";
+  cardCanvases.length = 0;
+
+  for (const style of STYLES) {
+    const card = document.createElement("article");
+    card.className = "card" + (style.isCurrent ? " current-style" : "");
+    card.dataset.id = style.id;
+
+    card.innerHTML = `
+      <div class="card-head">
+        <div>
+          <div class="card-num">${style.num}</div>
+          <h2 class="card-title">${style.name}</h2>
+          <p class="card-desc">${style.desc}</p>
+        </div>
+        <span class="badge">${style.tag}</span>
+      </div>
+
+      <div class="previews">
+        <div class="preview-box ${currentBg}-bg">
+          <canvas width="180" height="140" style="width:90px;height:70px;" data-role="dark"></canvas>
+          <span class="preview-label">En vol</span>
+        </div>
+        <div class="preview-box ${currentBg}-bg">
+          <canvas width="180" height="140" style="width:90px;height:70px;" data-role="lit"></canvas>
+          <span class="preview-label">Illuminée</span>
+        </div>
+        <div class="preview-box notch-bg">
+          <div class="notch-rail"></div>
+          <div class="hang-wrap">
+            <svg viewBox="0 0 36 42" width="44" height="52" data-role="hang"></svg>
+          </div>
+          <span class="preview-label">Notch</span>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <button class="btn-action swarm-btn ${style.id === activeSwarmStyleId ? "active-swarm" : ""}">
+          Tester en essaim
+        </button>
+        ${style.isCurrent ? "" : `<button class="btn-action select-btn">Choisir ce style</button>`}
+      </div>
+    `;
+
+    const darkCanvas = card.querySelector('canvas[data-role="dark"]');
+    const litCanvas = card.querySelector('canvas[data-role="lit"]');
+    const hangSvg = card.querySelector('svg[data-role="hang"]');
+    hangSvg.innerHTML = style.hangingSvg(currentColor);
+
+    cardCanvases.push({
+      style,
+      darkCtx: darkCanvas.getContext("2d"),
+      litCtx: litCanvas.getContext("2d"),
+      hangSvg
+    });
+
+    card.querySelector(".swarm-btn").addEventListener("click", () => {
+      activeSwarmStyleId = style.id;
+      document.getElementById("swarmStyleName").textContent = `${style.num} — ${style.name}`;
+      document.querySelectorAll(".swarm-btn").forEach(b => b.classList.remove("active-swarm"));
+      card.querySelector(".swarm-btn").classList.add("active-swarm");
+      rebuildSwarmSprites();
+    });
+
+    const selectBtn = card.querySelector(".select-btn");
+    if (selectBtn) {
+      selectBtn.addEventListener("click", () => {
+        if (selectedIds.has(style.id)) {
+          selectedIds.delete(style.id);
+          card.classList.remove("selected");
+          selectBtn.textContent = "Choisir ce style";
+        } else {
+          selectedIds.add(style.id);
+          card.classList.add("selected");
+          selectBtn.textContent = "✓ Sélectionné";
+        }
+        updateSelectionBar();
+      });
+    }
+
+    grid.appendChild(card);
+  }
+}
+
+function updateSelectionBar() {
+  const el = document.getElementById("selectionSummary");
+  if (selectedIds.size === 0) {
+    el.innerHTML = `Aucun style sélectionné — clique sur <strong>« Choisir ce style »</strong> sur tes favoris.`;
+    return;
+  }
+  const names = [...selectedIds].map(id => {
+    const s = STYLES.find(x => x.id === id);
+    return `<strong>${s.num} (${s.name})</strong>`;
+  });
+  el.innerHTML = `Sélection (${selectedIds.size}) : ${names.join(", ")}`;
+}
+
+// ============================================================================
+// MINI SWARM PREVIEW (SAMPLES "BELFRY" WITH BATS)
+// ============================================================================
+const swarmCanvas = document.getElementById("swarmPreviewCanvas");
+const swarmCtx = swarmCanvas.getContext("2d");
+let swarmBats = [];
+let swarmSprites = { dark: [], lit: [] };
+const FRAME_ANGLES = [-1, -0.33, 0.33, 1];
+
+function sampleWordPoints(word, w, h) {
+  const off = document.createElement("canvas");
+  off.width = w;
+  off.height = h;
+  const ctx = off.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.font = `900 ${Math.min(108, Math.floor(w / 7.2))}px Georgia, "Times New Roman", serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(word, w / 2, h / 2 + 4);
+
+  const img = ctx.getImageData(0, 0, w, h).data;
+  const pts = [];
+  const step = Math.max(11, Math.floor(w / 76));
+  for (let y = 6; y < h - 6; y += step) {
+    for (let x = 6; x < w - 6; x += step) {
+      if (img[(y * w + x) * 4 + 3] > 140) {
+        pts.push({
+          tx: x + (Math.random() - 0.5) * 3,
+          ty: y + (Math.random() - 0.5) * 3,
+          phase: Math.random(),
+          freq: 2.2 + Math.random() * 1.4,
+          size: 16 + Math.random() * 7,
+          lit: true,
+          ox: Math.random() * Math.PI * 2,
+          oy: Math.random() * Math.PI * 2,
+        });
+      }
+    }
+  }
+  // Add a few ambient flying dark bats around the text
+  for (let i = 0; i < 14; i++) {
+    pts.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 70,
+      vy: (Math.random() - 0.5) * 35,
+      phase: Math.random(),
+      freq: 2.8 + Math.random() * 1.6,
+      size: 15 + Math.random() * 9,
+      lit: false
+    });
+  }
+  return pts;
+}
+
+function rebuildSwarmSprites() {
+  const style = STYLES.find(s => s.id === activeSwarmStyleId) || STYLES[1];
+  const SPRITE = 96;
+  const BAT = 60;
+  swarmSprites = { dark: [], lit: [] };
+
+  for (const a of FRAME_ANGLES) {
+    for (const isLit of [false, true]) {
+      const c = document.createElement("canvas");
+      c.width = c.height = SPRITE;
+      const ctx = c.getContext("2d");
+      ctx.translate(SPRITE / 2, SPRITE / 2);
+      ctx.scale(BAT, BAT);
+      style.drawFlying(ctx, a, currentColor, isLit);
+      swarmSprites[isLit ? "lit" : "dark"].push(c);
+    }
+  }
+}
+
+function resizeSwarm() {
+  const wrap = document.getElementById("swarmWrap");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = wrap.clientWidth;
+  const h = wrap.clientHeight;
+  swarmCanvas.width = Math.round(w * dpr);
+  swarmCanvas.height = Math.round(h * dpr);
+  swarmCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  swarmBats = sampleWordPoints("BELFRY", w, h);
+}
+
+// ============================================================================
+// MAIN ANIMATION LOOP
+// ============================================================================
+let t = 0;
+let lastNow = performance.now();
+
+function frameFor(phase) {
+  const seq = 6;
+  const i = Math.floor((phase - Math.floor(phase)) * seq);
+  return i < 4 ? i : seq - i;
+}
+
+function render(now) {
+  const dt = Math.min(0.05, (now - lastNow) / 1000);
+  lastNow = now;
+  t += dt * animSpeed;
+
+  const angle = Math.sin(t * 7.2);
+
+  // 1. Render all card canvases
+  for (const item of cardCanvases) {
+    for (const [ctx, isLit] of [[item.darkCtx, false], [item.litCtx, true]]) {
+      ctx.clearRect(0, 0, 180, 140);
+      ctx.save();
+      ctx.translate(90, 70 + Math.sin(t * 7.2 - 0.6) * 4);
+      ctx.scale(118, 118);
+      item.style.drawFlying(ctx, angle, currentColor, isLit);
+      ctx.restore();
+    }
+  }
+
+  // 2. Render swarm preview
+  const wrap = document.getElementById("swarmWrap");
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  swarmCtx.clearRect(0, 0, w, h);
+
+  // Soft dark vignette behind text (just like Belfry overlay)
+  if (currentBg === "light") {
+    const g = swarmCtx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * 0.44);
+    g.addColorStop(0, "rgba(10, 7, 18, 0.72)");
+    g.addColorStop(0.75, "rgba(10, 7, 18, 0.35)");
+    g.addColorStop(1, "rgba(10, 7, 18, 0)");
+    swarmCtx.fillStyle = g;
+    swarmCtx.fillRect(0, 0, w, h);
+  }
+
+  const scaleFactor = 96 / 60;
+  for (const b of swarmBats) {
+    b.phase += dt * animSpeed * b.freq;
+    const f = frameFor(b.phase);
+    const sprite = swarmSprites[b.lit ? "lit" : "dark"][f];
+    if (!sprite) continue;
+
+    let x, y, rot = 0;
+    if (b.lit) {
+      x = b.tx + Math.sin(t * 2.1 + b.ox) * 1.8;
+      y = b.ty + Math.cos(t * 2.5 + b.oy) * 1.8;
+      rot = Math.sin(t * 1.8 + b.ox) * 0.14;
+    } else {
+      b.x += b.vx * dt * animSpeed;
+      b.y += b.vy * dt * animSpeed;
+      if (b.x < -30) b.x = w + 30;
+      if (b.x > w + 30) b.x = -30;
+      if (b.y < -20) b.y = h + 20;
+      if (b.y > h + 20) b.y = -20;
+      x = b.x;
+      y = b.y;
+      rot = Math.atan2(b.vy, b.vx) * 0.25;
+    }
+
+    const drawSize = b.size * scaleFactor;
+    swarmCtx.save();
+    swarmCtx.translate(x, y);
+    swarmCtx.rotate(rot);
+    swarmCtx.drawImage(sprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+    swarmCtx.restore();
+  }
+
+  requestAnimationFrame(render);
+}
+
+// ============================================================================
+// CONTROLS WIRING
+// ============================================================================
+document.querySelectorAll(".color-dot").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentColor = btn.dataset.color;
+    document.documentElement.style.setProperty("--accent", currentColor);
+    document.querySelectorAll(".color-dot").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    for (const item of cardCanvases) {
+      item.hangSvg.innerHTML = item.style.hangingSvg(currentColor);
+    }
+    rebuildSwarmSprites();
+  });
+});
+
+function setBg(mode) {
+  currentBg = mode;
+  document.getElementById("bgDarkBtn").classList.toggle("active", mode === "dark");
+  document.getElementById("bgLightBtn").classList.toggle("active", mode === "light");
+  document.getElementById("swarmWrap").className = `swarm-canvas-wrap ${mode}-bg`;
+  document.querySelectorAll(".preview-box:not(.notch-bg)").forEach(el => {
+    el.classList.remove("dark-bg", "light-bg");
+    el.classList.add(`${mode}-bg`);
+  });
+}
+
+document.getElementById("bgDarkBtn").addEventListener("click", () => setBg("dark"));
+document.getElementById("bgLightBtn").addEventListener("click", () => setBg("light"));
+
+function setSpeed(spd, activeId) {
+  animSpeed = spd;
+  ["animPlayBtn", "animSlowBtn", "animPauseBtn"].forEach(id => {
+    document.getElementById(id).classList.toggle("active", id === activeId);
+  });
+}
+
+document.getElementById("animPlayBtn").addEventListener("click", () => setSpeed(1, "animPlayBtn"));
+document.getElementById("animSlowBtn").addEventListener("click", () => setSpeed(0.25, "animSlowBtn"));
+document.getElementById("animPauseBtn").addEventListener("click", () => setSpeed(0, "animPauseBtn"));
+
+document.getElementById("copySelectionBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("copySelectionBtn");
+  if (selectedIds.size === 0) {
+    btn.textContent = "Choisis d'abord un style !";
+    setTimeout(() => (btn.textContent = "Copier mon choix"), 1500);
+    return;
+  }
+  const text = [...selectedIds]
+    .map(id => {
+      const s = STYLES.find(x => x.id === id);
+      return `${s.num} — ${s.name}`;
+    })
+    .join(", ");
+  try {
+    await navigator.clipboard.writeText(`J'ai choisi : ${text}`);
+    btn.textContent = "✓ Copié !";
+  } catch {
+    btn.textContent = text;
+  }
+  setTimeout(() => (btn.textContent = "Copier mon choix"), 2000);
+});
+
+window.addEventListener("resize", resizeSwarm);
+
+// Init
+buildCards();
+rebuildSwarmSprites();
+resizeSwarm();
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

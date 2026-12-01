@@ -1,0 +1,125 @@
+:root {
+  --notch-bg: #07060a;
+  --trim: #3a2a4a;
+  --text: #d9cbe8;
+  --amber: #ffb347;
+  --spectral: #7df9ff;
+  --blood: #ff3b3b;
+  --title-font: "UnifrakturMaguntia", "Old English Text MT", serif;
+  --ui-font: "Cinzel", "Times New Roman", serif;
+}
+
+/* Transparent all the way down, or the overlay turns black on Windows. */
+html,
+body,
+#root {
+  background: transparent !important;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--ui-font);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* In a plain browser, show a dark "desktop" so the overlay is visible. */
+body.browser-preview {
+  background:
+    radial-gradient(80% 60% at 50% 30%, #2b2140 0%, #121019 60%, #09080c 100%) !important;
+}
+
+/* ---- Swarm -------------------------------------------------------------- */
+
+.swarm-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Stacking: veil (0) under the bats (1) under the buttons (2). */
+.swarm-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.swarm-box {
+  position: absolute;
+  z-index: 0;
+  border-radius: 24px;
+  pointer-events: none;
+  transition: background 600ms ease, box-shadow 600ms ease;
+}
+
+.swarm-box.on {
+  pointer-events: auto;
+}
+
+.swarm-buttons {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  gap: 18px;
+  pointer-events: auto;
+  animation: buttons-in 500ms ease-out both;
+}
+
+.swarm-buttons.unarmed {
+  pointer-events: none;
+}
+
+@keyframes buttons-in {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.spectral-btn {
+  font-family: var(--ui-font);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 10px 28px;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #07060a;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 60%, transparent);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.spectral-btn:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 0 36px var(--accent);
+}
+
+.spectral-btn.ghost {
+  color: var(--accent);
+  background: rgba(7, 6, 10, 0.7);
+}
+
+.spectral-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.fps {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  font: 12px/1 ui-monospace, monospace;
+  color: #7df9ff;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 4px 8px;
+  border-radius: 4px;
+}

@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Spec sync for swarm engine",
+      "trigger": "PostFileSave",
+      "description": "Keeps the swarm-typography spec tasks and design in sync with the engine code.",
+      "matcher": "src[\\\\/]engine[\\\\/].*\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "A file in src/engine changed. Open .kiro/specs/swarm-typography/tasks.md and design.md. Check each task against the current engine code: tick the boxes for tasks that are now fully implemented, untick any that regressed, and update design.md if constants or phase behavior in the code no longer match it. Do not change code."
+      }
+    }
+  ]
+}
