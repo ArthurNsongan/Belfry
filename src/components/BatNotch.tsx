@@ -1,22 +1,25 @@
-import { forwardRef, useEffect, useRef, useState, type FormEvent } from "react";
+import { forwardRef, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
-import type { NewTask, Priority, Task, TaskColor } from "../types/task";
-import { COLOR_HEX } from "../types/task";
+import { describeDue, parseQuick } from "../parse";
+import type { NewTask, Priority, Task, TaskColor, TaskPatch } from "../types/task";
+import { COLOR_HEX, byDue } from "../types/task";
 import "./BatNotch.css";
 
 const MAX_BATS = 6;
 const BAT_SIZE: Record<Priority, number> = { Low: 22, Normal: 26, High: 30 };
 const COLORS: TaskColor[] = ["Amber", "Spectral", "Blood"];
-const QUICK_MINS = [5, 15, 30, 60];
-const NOTES_KEY = "belfry_notes_v1";
+const PRIORITIES: Priority[] = ["Low", "Normal", "High"];
+/** Notes saved by the earlier, browser-only "Pense-bêtes" tab; migrated once into tasks. */
+const LEGACY_NOTES_KEY = "belfry_notes_v1";
 
-interface NoteItem {
-  id: string;
-  text: string;
-  color: TaskColor;
-  done: boolean;
-  createdAt: number;
-}
+type When = "auto" | "15m" | "1h" | "tomorrow" | "none";
+const WHEN_LABEL: Record<When, string> = {
+  auto: "Auto",
+  "15m": "+15m",
+  "1h": "+1h",
+  tomorrow: "Tomorrow 9:00",
+  none: "No time",
+};
 
 interface Props {
   tasks: Task[];
@@ -25,9 +28,12 @@ interface Props {
   focusToken: number;
   onHover: (inside: boolean) => void;
   onFieldFocus: (focused: boolean) => void;
-  onAdd: (t: NewTask) => Promise<void>;
+  onAdd: (t: NewTask) => Promise<unknown>;
+  onUpdate: (id: string, patch: TaskPatch) => Promise<unknown>;
   onDone: (id: string) => void;
+  onReopen: (id: string) => void;
   onDelete: (id: string) => void;
+  onClearDone: () => void;
   onSummon: () => void;
 }
 
@@ -38,46 +44,51 @@ export function clock(ms: number) {
 export function countdown(ms: number) {
   if (ms <= 0) return "now";
   const s = Math.floor(ms / 1000);
-  const h = Math.floor(s / 3600);
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
   const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
+  if (d > 0) return `${d}d ${h}h`;
   if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
-  if (m > 0) return `${m}m ${String(sec).padStart(2, "0")}s`;
-  return `${sec}s`;
+  if (m > 0) return `${m}m`;
+  return `${s}s`;
 }
 
-/** Converts an "HH:MM" input to the next matching time, today or tomorrow. */
-export function nextAt(hhmm: string, now = new Date()): number | null {
-  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
-  if (!m) return null;
+function tomorrowAt9(now = new Date()) {
   const d = new Date(now);
-  d.setHours(Number(m[1]), Number(m[2]), 0, 0);
-  if (d.getTime() <= now.getTime()) d.setDate(d.getDate() + 1);
+  d.setDate(d.getDate() + 1);
+  d.setHours(9, 0, 0, 0);
   return d.getTime();
 }
 
-function loadNotes(): NoteItem[] {
-  try {
-    const raw = localStorage.getItem(NOTES_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
+function resolveWhen(when: When, typed: number | null): number | null {
+  const now = Date.now();
+  switch (when) {
+    case "15m": return now + 15 * 60_000;
+    case "1h": return now + 60 * 60_000;
+    case "tomorrow": return tomorrowAt9();
+    case "none": return null;
+    default: return typed;
   }
+}
+
+type Section = "Overdue" | "Today" | "Later" | "Pense-bêtes";
+
+function sectionOf(t: Task, now: number): Section {
+  if (t.dueAt === null) return "Pense-bêtes";
+  if (t.status === "Ringing" || t.dueAt <= now) return "Overdue";
+  const end = new Date(now);
+  end.setHours(23, 59, 59, 999);
+  return t.dueAt <= end.getTime() ? "Today" : "Later";
 }
 
 function HangingBat({ task, now }: { task: Task; now: number }) {
   const size = BAT_SIZE[task.priority];
   const warning = task.status === "Warning" || task.status === "Ringing";
   const delay = (parseInt(task.id.replace(/\D/g, "").slice(0, 4) || "0", 10) % 50) / 10;
-  // Urgency 0 (> 60m away) .. 1 (due now / warning) -> bat hangs lower & sways harder!
-  const remainingMs = Math.max(0, task.dueAt - now);
+  // Urgency 0 (> 60m away) .. 1 (due now / warning): the bat hangs lower and sways harder.
+  const remainingMs = Math.max(0, (task.dueAt ?? now) - now);
   const urgency = warning ? 1 : Math.max(0, Math.min(1, 1 - remainingMs / (60 * 60_000)));
   const dropPx = Math.round(urgency * 22);
-  const swayDeg = (1.4 + urgency * 7.5).toFixed(1);
-  const swayDur = (3.6 - urgency * 2.2).toFixed(2);
-
   return (
     <span
       className={`hang-bat ${warning ? "warning" : ""}`}
@@ -87,12 +98,12 @@ function HangingBat({ task, now }: { task: Task; now: number }) {
         height: size * 1.18,
         marginTop: dropPx,
         ["--hang-drop" as string]: `${dropPx}px`,
-        ["--sway-deg" as string]: `${swayDeg}deg`,
-        ["--sway-dur" as string]: `${swayDur}s`,
+        ["--sway-deg" as string]: `${(1.4 + urgency * 7.5).toFixed(1)}deg`,
+        ["--sway-dur" as string]: `${(3.6 - urgency * 2.2).toFixed(2)}s`,
         ["--glow" as string]: COLOR_HEX[task.color],
         ["--blink-delay" as string]: `${delay}s`,
       }}
-      title={`${task.title} • ${clock(task.dueAt)} (${countdown(task.dueAt - now)})`}
+      title={task.dueAt !== null ? `${task.title} • ${describeDue(task.dueAt)}` : task.title}
     >
       <svg viewBox="0 0 36 42" width={size} height={size * 1.18} aria-hidden>
         <use href="#bat-hang" />
@@ -104,41 +115,132 @@ function HangingBat({ task, now }: { task: Task; now: number }) {
   );
 }
 
+function TaskRow(props: {
+  task: Task;
+  now: number;
+  onUpdate: Props["onUpdate"];
+  onDone: Props["onDone"];
+  onReopen: Props["onReopen"];
+  onDelete: Props["onDelete"];
+}) {
+  const { task: t, now } = props;
+  const done = t.status === "Done";
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(t.title);
+  const [rescheduling, setRescheduling] = useState(false);
+  const [error, setError] = useState("");
+
+  async function save() {
+    // Typing a time while renaming reschedules too ("Dentist at 16:00").
+    const parsed = parseQuick(draft);
+    const patch: TaskPatch = { title: parsed.title };
+    if (parsed.dueAt !== null) patch.dueAt = parsed.dueAt;
+    try {
+      await props.onUpdate(t.id, patch);
+      setEditing(false);
+      setError("");
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+
+  function onKey(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Enter") save();
+    if (e.key === "Escape") {
+      setDraft(t.title);
+      setEditing(false);
+    }
+  }
+
+  function reschedule(dueAt: number | null) {
+    setRescheduling(false);
+    props.onUpdate(t.id, { dueAt }).catch(() => {});
+  }
+
+  const overdue = !done && t.dueAt !== null && t.dueAt <= now;
+
+  return (
+    <li
+      className={`task-row ${t.status.toLowerCase()} ${overdue ? "overdue" : ""}`}
+      style={{ ["--glow" as string]: COLOR_HEX[t.color] }}
+    >
+      <button
+        type="button"
+        className={`check ${done ? "checked" : ""}`}
+        title={done ? "Undo" : "Mark done"}
+        onClick={() => (done ? props.onReopen(t.id) : props.onDone(t.id))}
+      >
+        {done ? "✓" : ""}
+      </button>
+
+      <div className="task-main">
+        {editing ? (
+          <input
+            className="row-edit"
+            autoFocus
+            value={draft}
+            maxLength={120}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={onKey}
+            onBlur={save}
+          />
+        ) : (
+          <span
+            className="task-title"
+            title={`${t.title} — double-click to rename`}
+            onDoubleClick={() => {
+              if (done) return;
+              setDraft(t.title);
+              setEditing(true);
+            }}
+          >
+            {t.priority === "High" && <span className="prio-flag" title="High priority">!</span>}
+            {t.title}
+          </span>
+        )}
+        {error && <span className="form-error">{error}</span>}
+        {rescheduling && (
+          <span className="resched">
+            <button type="button" onClick={() => reschedule(Date.now() + 10 * 60_000)}>+10m</button>
+            <button type="button" onClick={() => reschedule(Date.now() + 60 * 60_000)}>+1h</button>
+            <button type="button" onClick={() => reschedule(tomorrowAt9())}>Tomorrow 9:00</button>
+            {t.dueAt !== null && <button type="button" onClick={() => reschedule(null)}>No time</button>}
+          </span>
+        )}
+      </div>
+
+      {!done && (
+        <button
+          type="button"
+          className={`time-pill ${t.dueAt === null ? "none" : ""}`}
+          title="Change time"
+          onClick={() => setRescheduling((v) => !v)}
+        >
+          {t.dueAt === null ? "⏰ add time" : overdue ? `overdue · ${clock(t.dueAt)}` : (
+            <>
+              {describeDue(t.dueAt).replace(/^today /, "")}
+              <em>{countdown(t.dueAt - now)}</em>
+            </>
+          )}
+        </button>
+      )}
+
+      <button type="button" className="icon-btn del-btn" title="Delete" onClick={() => props.onDelete(t.id)}>
+        ✕
+      </button>
+    </li>
+  );
+}
+
 export const BatNotch = forwardRef<HTMLDivElement, Props>(function BatNotch(p, ref) {
   const [now, setNow] = useState(Date.now());
-  const [tab, setTab] = useState<"tasks" | "notes">("tasks");
-  const [filter, setFilter] = useState<"active" | "done" | "all">("active");
-
-  // Task form state
-  const [title, setTitle] = useState("");
-  const [mode, setMode] = useState<"in" | "at">("in");
-  const [mins, setMins] = useState(15);
-  const [at, setAt] = useState("");
+  const [text, setText] = useState("");
+  const [when, setWhen] = useState<When>("auto");
   const [color, setColor] = useState<TaskColor>("Amber");
   const [priority, setPriority] = useState<Priority>("Normal");
+  const [showDone, setShowDone] = useState(false);
   const [error, setError] = useState("");
-  const titleRef = useRef<HTMLInputElement>(null);
-
-  // Sticky notes (pense-bêtes) state
-  const [notes, setNotes] = useState<NoteItem[]>(loadNotes);
-  const [noteText, setNoteText] = useState("");
-  const [noteColor, setNoteColor] = useState<TaskColor>("Spectral");
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
-    } catch {
-      /* ignore storage errors */
-    }
-  }, [notes]);
-
-  const active = p.tasks.filter((t) => t.status !== "Done").sort((a, b) => a.dueAt - b.dueAt);
-  const doneTasks = p.tasks.filter((t) => t.status === "Done").sort((a, b) => b.dueAt - a.dueAt);
-  const visibleTasks = filter === "active" ? active : filter === "done" ? doneTasks : [...active, ...doneTasks];
-  const anyWarning = active.some((t) => t.status === "Warning");
-  const totalTasks = p.tasks.length;
-  const donePct = totalTasks > 0 ? Math.round((doneTasks.length / totalTasks) * 100) : 0;
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), p.expanded ? 1000 : 15000);
@@ -146,53 +248,58 @@ export const BatNotch = forwardRef<HTMLDivElement, Props>(function BatNotch(p, r
   }, [p.expanded]);
 
   useEffect(() => {
-    if (p.focusToken > 0) {
-      setTab("tasks");
-      setTimeout(() => titleRef.current?.focus(), 60);
-    }
+    if (p.focusToken > 0) setTimeout(() => inputRef.current?.focus(), 60);
   }, [p.focusToken]);
 
-  async function submitTask(e: FormEvent) {
-    e.preventDefault();
-    const dueAt = mode === "in" ? Date.now() + Math.max(0, mins) * 60_000 : nextAt(at);
-    if (!title.trim()) return setError("Name your reminder");
-    if (dueAt === null) return setError("Pick a time");
+  // One-time migration of the old browser-only notes into real (persisted) tasks.
+  const migrated = useRef(false);
+  useEffect(() => {
+    if (migrated.current) return;
+    migrated.current = true;
+    let legacy: { text?: string; color?: TaskColor; done?: boolean }[] = [];
     try {
-      await p.onAdd({ title: title.trim(), dueAt, color, priority });
-      setTitle("");
+      legacy = JSON.parse(localStorage.getItem(LEGACY_NOTES_KEY) ?? "[]");
+    } catch {
+      /* unreadable: nothing to migrate */
+    }
+    if (!Array.isArray(legacy) || legacy.length === 0) return;
+    (async () => {
+      for (const n of legacy) {
+        if (!n.text?.trim()) continue;
+        const task = (await p.onAdd({ title: n.text, dueAt: null, color: n.color ?? "Spectral", priority: "Normal" })) as Task | undefined;
+        if (n.done && task?.id) p.onDone(task.id);
+      }
+      localStorage.removeItem(LEGACY_NOTES_KEY);
+    })().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const active = p.tasks.filter((t) => t.status !== "Done").sort(byDue);
+  const done = p.tasks.filter((t) => t.status === "Done").sort((a, b) => b.createdAt - a.createdAt);
+  const timed = active.filter((t) => t.dueAt !== null);
+  const notes = active.length - timed.length;
+  const anyWarning = active.some((t) => t.status === "Warning");
+  const next = timed[0];
+
+  const sections: [Section, Task[]][] = (["Overdue", "Today", "Later", "Pense-bêtes"] as Section[])
+    .map((s) => [s, active.filter((t) => sectionOf(t, now) === s)] as [Section, Task[]])
+    .filter(([, list]) => list.length > 0);
+
+  const preview = text.trim() ? parseQuick(text) : null;
+  const previewDue = preview ? resolveWhen(when, preview.dueAt) : null;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!preview || !preview.title) return setError("Type a task, e.g. “Call mom at 18:00”");
+    try {
+      await p.onAdd({ title: preview.title, dueAt: previewDue, color, priority });
+      setText("");
+      setWhen("auto");
       setError("");
     } catch (err) {
       setError(String(err));
     }
   }
-
-  function submitNote(e: FormEvent) {
-    e.preventDefault();
-    const text = noteText.trim();
-    if (!text) return;
-    setNotes((prev) => [
-      { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, text, color: noteColor, done: false, createdAt: Date.now() },
-      ...prev,
-    ]);
-    setNoteText("");
-  }
-
-  function toggleNote(id: string) {
-    setNotes((prev) => prev.map((n) => (n.id === id ? { ...n, done: !n.done } : n)));
-  }
-
-  function deleteNote(id: string) {
-    setNotes((prev) => prev.filter((n) => n.id !== id));
-  }
-
-  function copyNote(n: NoteItem) {
-    navigator.clipboard?.writeText(n.text).catch(() => {});
-    setCopiedId(n.id);
-    setTimeout(() => setCopiedId((cur) => (cur === n.id ? null : cur)), 1200);
-  }
-
-  const next = active[0];
-  const openNotesCount = notes.filter((n) => !n.done).length;
 
   return (
     <div
@@ -212,7 +319,6 @@ export const BatNotch = forwardRef<HTMLDivElement, Props>(function BatNotch(p, r
           </linearGradient>
         </defs>
         <symbol id="bat-hang" viewBox="0 0 36 42">
-          {/* Clean, stylized upside-down bat hanging from the outside rim of the notch. */}
           <path
             className="bat-body"
             fill="url(#bat-cloak-grad)"
@@ -221,265 +327,129 @@ export const BatNotch = forwardRef<HTMLDivElement, Props>(function BatNotch(p, r
         </symbol>
       </svg>
 
-      {/* Main Obsidian Notch Body */}
       <div className={`bat-notch ${p.expanded ? "expanded" : ""} ${anyWarning ? "warning" : ""} ${p.ringing ? "ringing" : ""}`}>
         <div className="notch-bar">
-          <span className="notch-logo">
-            {p.ringing && (
-              <svg className="belfry-bell" viewBox="0 0 24 24" width="18" height="18" aria-hidden>
-                <path
-                  fill="currentColor"
-                  d="M12 2a2 2 0 0 0-2 2v.3C7.1 5.1 5 7.8 5 11v4.6l-1.7 1.7a1 1 0 0 0 .7 1.7h16a1 1 0 0 0 .7-1.7L19 15.6V11c0-3.2-2.1-5.9-5-6.7V4a2 2 0 0 0-2-2Zm-2 18a2 2 0 1 0 4 0h-4Z"
-                />
-              </svg>
-            )}
-            Belfry
-          </span>
-
+          <span className="notch-logo">Belfry</span>
           <div className="notch-pills">
-            {openNotesCount > 0 && (
-              <span className="notch-pill notes-pill" title={`${openNotesCount} pense-bête(s)`}>
-                ✦ {openNotesCount}
+            {notes > 0 && (
+              <span className="notch-pill notes-pill" title={`${notes} pense-bête(s)`}>
+                ✎ {notes}
               </span>
             )}
-            <span className={`notch-pill ${active.length > 0 ? "has-tasks" : ""}`}>
-              {active.length > 0 && (
+            <span className={`notch-pill ${next ? "has-tasks" : ""}`}>
+              {next && (
                 <span
                   className="counter-dot"
                   style={{ background: COLOR_HEX[next.color], boxShadow: `0 0 6px ${COLOR_HEX[next.color]}` }}
                 />
               )}
-              {active.length === 0 ? "Quiet" : `${active.length} · ${clock(next.dueAt)}`}
+              {next ? `${clock(next.dueAt!)} · ${next.title}` : notes > 0 ? "No reminders" : "Quiet"}
             </span>
           </div>
         </div>
 
         {p.expanded && (
           <div className="notch-panel">
-            {/* Navigation Tabs: Task Manager vs Sticky Notes */}
-            <div className="notch-tabs">
-              <button
-                type="button"
-                className={`tab-btn ${tab === "tasks" ? "on" : ""}`}
-                onClick={() => setTab("tasks")}
-              >
-                Tasks <span className="tab-badge">{active.length}</span>
-              </button>
-              <button
-                type="button"
-                className={`tab-btn ${tab === "notes" ? "on" : ""}`}
-                onClick={() => setTab("notes")}
-              >
-                Pense-bêtes <span className="tab-badge">{openNotesCount}</span>
-              </button>
-            </div>
-
-            {tab === "tasks" ? (
-              <>
-                {/* Mini Task Progress & Filters */}
-                <div className="task-toolbar">
-                  <div className="filter-pills">
-                    {(["active", "done", "all"] as const).map((f) => (
-                      <button
-                        key={f}
-                        type="button"
-                        className={`filter-btn ${filter === f ? "on" : ""}`}
-                        onClick={() => setFilter(f)}
-                      >
-                        {f === "active" ? "Active" : f === "done" ? "Done" : "All"}
-                      </button>
-                    ))}
-                  </div>
-                  {totalTasks > 0 && (
-                    <div className="progress-wrap" title={`${doneTasks.length}/${totalTasks} completed`}>
-                      <span className="progress-track">
-                        <span className="progress-fill" style={{ width: `${donePct}%` }} />
-                      </span>
-                      <span className="progress-label">{donePct}%</span>
-                    </div>
-                  )}
+            <form className="quick-add" onSubmit={submit}>
+              <input
+                ref={inputRef}
+                className="title-input"
+                placeholder="Add a task… “Call mom at 18:00”, “Gym in 30m”, “Buy milk”"
+                value={text}
+                maxLength={120}
+                onChange={(e) => setText(e.target.value)}
+              />
+              <div className="when-row">
+                {(Object.keys(WHEN_LABEL) as When[]).map((w) => (
+                  <button
+                    type="button"
+                    key={w}
+                    className={`preset-chip ${when === w ? "on" : ""}`}
+                    onClick={() => setWhen(w)}
+                    title={w === "auto" ? "Use the time written in the text, if any" : undefined}
+                  >
+                    {WHEN_LABEL[w]}
+                  </button>
+                ))}
+              </div>
+              <div className="form-row">
+                <span className="swatches">
+                  {COLORS.map((c) => (
+                    <button
+                      type="button"
+                      key={c}
+                      title={c}
+                      className={`swatch ${color === c ? "on" : ""}`}
+                      style={{ background: COLOR_HEX[c], color: COLOR_HEX[c] }}
+                      onClick={() => setColor(c)}
+                    />
+                  ))}
+                </span>
+                <span className="seg" title="Priority">
+                  {PRIORITIES.map((pr) => (
+                    <button type="button" key={pr} className={priority === pr ? "on" : ""} onClick={() => setPriority(pr)}>
+                      {pr}
+                    </button>
+                  ))}
+                </span>
+                <button type="submit" className="add-btn">Add</button>
+              </div>
+              {preview && (
+                <div className="parse-preview">
+                  <strong>{preview.title || "…"}</strong>
+                  <span>{previewDue === null ? "pense-bête, no alarm" : `rings ${describeDue(previewDue)}`}</span>
                 </div>
+              )}
+              {error && <div className="form-error">{error}</div>}
+            </form>
 
+            {sections.length === 0 && <div className="empty">Nothing to do. The belfry is quiet.</div>}
+            {sections.map(([name, list]) => (
+              <section key={name} className={`task-section sec-${name === "Pense-bêtes" ? "notes" : name.toLowerCase()}`}>
+                <h3>
+                  {name} <span>{list.length}</span>
+                </h3>
                 <ul className="task-list">
-                  {visibleTasks.length === 0 && (
-                    <li className="empty">
-                      {filter === "done" ? "No completed tasks yet." : "The belfry is quiet."}
-                    </li>
-                  )}
-                  {visibleTasks.map((t) => {
-                    const isDone = t.status === "Done";
-                    return (
-                      <li
-                        key={t.id}
-                        className={`task-row ${t.status.toLowerCase()}`}
-                        style={{ ["--glow" as string]: COLOR_HEX[t.color] }}
-                      >
-                        <span className="dot" />
-                        <div className="task-main">
-                          <span className="task-title" title={t.title}>{t.title}</span>
-                          <span className={`prio-tag prio-${t.priority.toLowerCase()}`}>{t.priority}</span>
-                        </div>
-                        <span className="task-time">
-                          <span className="clock-val">{clock(t.dueAt)}</span>
-                          {!isDone && <em className="countdown-pill">{countdown(t.dueAt - now)}</em>}
-                        </span>
-                        <span className="row-actions">
-                          {!isDone && (
-                            <button className="icon-btn done-btn" title="Mark done" onClick={() => p.onDone(t.id)}>
-                              ✓
-                            </button>
-                          )}
-                          <button className="icon-btn del-btn" title="Delete" onClick={() => p.onDelete(t.id)}>
-                            ✕
-                          </button>
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                <form className="quick-add" onSubmit={submitTask}>
-                  <input
-                    ref={titleRef}
-                    className="title-input"
-                    placeholder="New task or reminder…"
-                    value={title}
-                    maxLength={80}
-                    onChange={(e) => setTitle(e.target.value)}
-                  />
-                  {/* One-click time presets */}
-                  <div className="preset-row">
-                    {QUICK_MINS.map((m) => (
-                      <button
-                        type="button"
-                        key={m}
-                        className={`preset-chip ${mode === "in" && mins === m ? "on" : ""}`}
-                        onClick={() => {
-                          setMode("in");
-                          setMins(m);
-                        }}
-                      >
-                        +{m === 60 ? "1h" : `${m}m`}
-                      </button>
-                    ))}
-                    <div className="seg" style={{ marginLeft: "auto" }}>
-                      <button type="button" className={mode === "in" ? "on" : ""} onClick={() => setMode("in")}>in</button>
-                      <button type="button" className={mode === "at" ? "on" : ""} onClick={() => setMode("at")}>at</button>
-                    </div>
-                  </div>
-                  <div className="form-row">
-                    {mode === "in" ? (
-                      <label className="mins">
-                        <input type="number" min={0} max={1440} value={mins} onChange={(e) => setMins(Number(e.target.value))} />
-                        min
-                      </label>
-                    ) : (
-                      <input type="time" value={at} onChange={(e) => setAt(e.target.value)} />
-                    )}
-                    <span className="swatches">
-                      {COLORS.map((c) => (
-                        <button
-                          type="button"
-                          key={c}
-                          title={c}
-                          className={`swatch ${color === c ? "on" : ""}`}
-                          style={{ background: COLOR_HEX[c], color: COLOR_HEX[c] }}
-                          onClick={() => setColor(c)}
-                        />
-                      ))}
-                    </span>
-                    <select value={priority} onChange={(e) => setPriority(e.target.value as Priority)} title="Priority">
-                      <option>Low</option>
-                      <option>Normal</option>
-                      <option>High</option>
-                    </select>
-                    <button type="submit" className="add-btn">Add</button>
-                  </div>
-                  {error && <div className="form-error">{error}</div>}
-                </form>
-              </>
-            ) : (
-              /* Sticky Notes / Pense-bêtes Tab */
-              <div className="notes-section">
-                <form className="quick-add note-form" onSubmit={submitNote}>
-                  <input
-                    className="title-input"
-                    placeholder="Jot down a quick note…"
-                    value={noteText}
-                    maxLength={180}
-                    onChange={(e) => setNoteText(e.target.value)}
-                  />
-                  <div className="form-row">
-                    <span className="swatches">
-                      {COLORS.map((c) => (
-                        <button
-                          type="button"
-                          key={c}
-                          title={c}
-                          className={`swatch ${noteColor === c ? "on" : ""}`}
-                          style={{ background: COLOR_HEX[c], color: COLOR_HEX[c] }}
-                          onClick={() => setNoteColor(c)}
-                        />
-                      ))}
-                    </span>
-                    <button type="submit" className="add-btn">Pin Note</button>
-                  </div>
-                </form>
-
-                <ul className="notes-list">
-                  {notes.length === 0 && (
-                    <li className="empty">No pinned notes yet. Jot down ideas, links, or reminders.</li>
-                  )}
-                  {notes.map((n) => (
-                    <li
-                      key={n.id}
-                      className={`note-card ${n.done ? "done" : ""}`}
-                      style={{ ["--glow" as string]: COLOR_HEX[n.color] }}
-                    >
-                      <button
-                        type="button"
-                        className={`note-check ${n.done ? "checked" : ""}`}
-                        onClick={() => toggleNote(n.id)}
-                        title={n.done ? "Uncheck" : "Check off"}
-                      >
-                        {n.done ? "✓" : ""}
-                      </button>
-                      <span className="note-text">{n.text}</span>
-                      <span className="row-actions">
-                        <button
-                          type="button"
-                          className="icon-btn done-btn"
-                          title="Copy note"
-                          onClick={() => copyNote(n)}
-                        >
-                          {copiedId === n.id ? "✓" : "⧉"}
-                        </button>
-                        <button
-                          type="button"
-                          className="icon-btn del-btn"
-                          title="Delete note"
-                          onClick={() => deleteNote(n.id)}
-                        >
-                          ✕
-                        </button>
-                      </span>
-                    </li>
+                  {list.map((t) => (
+                    <TaskRow key={t.id} task={t} now={now} onUpdate={p.onUpdate} onDone={p.onDone} onReopen={p.onReopen} onDelete={p.onDelete} />
                   ))}
                 </ul>
-              </div>
+              </section>
+            ))}
+
+            {done.length > 0 && (
+              <section className="task-section sec-done">
+                <h3>
+                  <button type="button" className="link-btn" onClick={() => setShowDone((v) => !v)}>
+                    {showDone ? "▾" : "▸"} Done <span>{done.length}</span>
+                  </button>
+                  {showDone && (
+                    <button type="button" className="link-btn clear" onClick={p.onClearDone}>
+                      Clear
+                    </button>
+                  )}
+                </h3>
+                {showDone && (
+                  <ul className="task-list">
+                    {done.map((t) => (
+                      <TaskRow key={t.id} task={t} now={now} onUpdate={p.onUpdate} onDone={p.onDone} onReopen={p.onReopen} onDelete={p.onDelete} />
+                    ))}
+                  </ul>
+                )}
+              </section>
             )}
 
-            <button className="summon-btn" onClick={p.onSummon}>
-              Summon Swarm
-            </button>
+            <div className="panel-footer">
+              <span className="hint">Double-click a task to rename · click its time to reschedule</span>
+              <button className="summon-btn" onClick={p.onSummon}>Test swarm</button>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Hanging Bats Roosting OUTSIDE & UNDERNEATH the Notch Rim */}
-      {active.length > 0 && (
-        <div className="bat-roost" aria-label="Active task bats">
-          {active.slice(0, MAX_BATS).map((t) => (
+      {timed.length > 0 && (
+        <div className="bat-roost" aria-label="Upcoming reminders">
+          {timed.slice(0, MAX_BATS).map((t) => (
             <HangingBat key={t.id} task={t} now={now} />
           ))}
         </div>

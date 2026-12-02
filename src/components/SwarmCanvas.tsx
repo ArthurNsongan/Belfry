@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { Swarm, type DismissKind, type Phase, type Point } from "../engine/batPhysics";
+import { Swarm, moonRadius, textWidthOnMoon, type DismissKind, type Phase, type Point } from "../engine/batPhysics";
+import { describeDue } from "../parse";
 import { SWARM_FONT_FAMILY, sampleText } from "../engine/textSampler";
 import { api } from "../ipc";
 import type { Rect, Task } from "../types/task";
-import { COLOR_HEX, tollCount } from "../types/task";
+import { COLOR_HEX, TEST_TASK_ID, tollCount } from "../types/task";
 
 interface Props {
   alarm: Task | null;
@@ -60,9 +61,13 @@ export function SwarmCanvas(p: Props) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.imageSmoothingQuality = "high";
 
-      const sample = sampleText(alarm.title, w, h);
+      // The title is sized to stay on the pale moon: black letters on the black
+      // curtain would be unreadable.
+      const moonR = moonRadius(w, h);
+      const sample = sampleText(alarm.title, w, h, Math.random, textWidthOnMoon(moonR));
       const swarm = new Swarm({
         sample,
+        moonR,
         viewW: w,
         viewH: h,
         color: alarm.color,
@@ -192,6 +197,12 @@ export function SwarmCanvas(p: Props) {
           aria-live="assertive"
           aria-label={p.alarm?.title}
         />
+      )}
+      {bbox && formed && p.alarm && (
+        <div className="swarm-caption" style={{ top: bbox.y + bbox.h + 18 }}>
+          {p.alarm.dueAt !== null && p.alarm.id !== TEST_TASK_ID ? `Due ${describeDue(p.alarm.dueAt)}` : "Test swarm"}
+          {p.alarm.snoozeCount > 0 && ` · snoozed ${p.alarm.snoozeCount}×`}
+        </div>
       )}
       {bbox && formed && (
         <div

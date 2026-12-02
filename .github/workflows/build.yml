@@ -73,3 +73,31 @@ jobs:
             src-tauri/target/**/release/bundle/nsis/*.exe
             src-tauri/target/**/release/bundle/dmg/*.dmg
           if-no-files-found: error
+
+  publish-latest:
+    name: Publish Rolling Latest Release
+    needs: bundle
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+      - name: Update rolling 'latest' release with fresh commit builds
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: "Belfry — Latest Build (${{ github.sha }})"
+          prerelease: true
+          make_latest: true
+          body: |
+            Automated Windows & macOS builds generated from commit `${{ github.sha }}`.
+
+            > **Note — Unsigned Builds:** These community installers are not code-signed.
+            > - **Windows:** Click **More info → Run anyway** on SmartScreen.
+            > - **macOS:** Right-click **Belfry.app → Open** on first launch.
+          files: |
+            release-artifacts/*.msi
+            release-artifacts/*.exe
+            release-artifacts/*.dmg

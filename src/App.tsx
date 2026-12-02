@@ -106,11 +106,17 @@ export default function App() {
 
   // ---- Hit regions -------------------------------------------------------
 
+  // Regions are sent in *physical* pixels of the window (CSS px × this webview's own
+  // devicePixelRatio). Rust compares them with the raw cursor position, so a
+  // disagreement between Tauri's scale factor and the webview's (DPI change,
+  // zoom) can no longer offset the clickable zones.
   const lastSent = useRef("");
   const sendRegions = useCallback(() => {
-    const regions: Rect[] = [];
-    if (notchRef.current) regions.push(rectOf(notchRef.current, HIT_PAD));
-    if (modeRef.current === "swarming") regions.push(...swarmRectsRef.current.map((r) => ({ ...r })));
+    const css: Rect[] = [];
+    if (notchRef.current) css.push(rectOf(notchRef.current, HIT_PAD));
+    if (modeRef.current === "swarming") css.push(...swarmRectsRef.current);
+    const dpr = window.devicePixelRatio || 1;
+    const regions = css.map((r) => ({ x: r.x * dpr, y: r.y * dpr, w: r.w * dpr, h: r.h * dpr }));
     const json = JSON.stringify(regions.map((r) => [r.x, r.y, r.w, r.h].map(Math.round)));
     if (json === lastSent.current) return;
     lastSent.current = json;
@@ -125,9 +131,15 @@ export default function App() {
     const ro = new ResizeObserver(sendRegions);
     ro.observe(el);
     window.addEventListener("resize", sendRegions);
+    // ResizeObserver misses position-only changes (recentering, DPI switch, the
+    // spring overshoot settling): also re-measure after transitions and every 250 ms.
+    el.addEventListener("transitionend", sendRegions);
+    const poll = window.setInterval(sendRegions, 250);
     return () => {
       ro.disconnect();
       window.removeEventListener("resize", sendRegions);
+      el.removeEventListener("transitionend", sendRegions);
+      window.clearInterval(poll);
     };
   }, [sendRegions]);
 
@@ -165,9 +177,7 @@ export default function App() {
     api.swarmFinished().catch(console.error);
   }, []);
 
-  const onAdd = useCallback(async (t: NewTask) => {
-    await api.addTask(t);
-  }, []);
+  const onAdd = useCallback((t: NewTask) => api.addTask(t), []);
 
   return (
     <>
@@ -191,8 +201,11 @@ export default function App() {
         onHover={onHover}
         onFieldFocus={onFieldFocus}
         onAdd={onAdd}
+        onUpdate={(id, patch) => api.updateTask(id, patch)}
         onDone={(id) => api.completeTask(id).catch(console.error)}
+        onReopen={(id) => api.reopenTask(id).catch(console.error)}
         onDelete={(id) => api.deleteTask(id).catch(console.error)}
+        onClearDone={() => api.clearDone().catch(console.error)}
         onSummon={() => {
           setMode("idle");
           api.triggerTestSwarm().catch(console.error);

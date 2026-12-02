@@ -7,8 +7,8 @@ export type TaskStatus = "Pending" | "Warning" | "Ringing" | "Done";
 export interface Task {
   id: string;
   title: string;
-  /** Milliseconds since the Unix epoch, UTC. */
-  dueAt: number;
+  /** Milliseconds since the Unix epoch, UTC. `null` = a pense-bête (note, no alarm). */
+  dueAt: number | null;
   color: TaskColor;
   priority: Priority;
   status: TaskStatus;
@@ -18,9 +18,25 @@ export interface Task {
 
 export interface NewTask {
   title: string;
-  dueAt: number;
+  dueAt: number | null;
   color: TaskColor;
   priority: Priority;
+}
+
+/** Fields of `update_task`. Omitted = unchanged; `dueAt: null` removes the alarm. */
+export interface TaskPatch {
+  title?: string;
+  dueAt?: number | null;
+  color?: TaskColor;
+  priority?: Priority;
+}
+
+/** Timed tasks first (soonest first), then notes (newest first). */
+export function byDue(a: Task, b: Task): number {
+  if (a.dueAt === null && b.dueAt === null) return b.createdAt - a.createdAt;
+  if (a.dueAt === null) return 1;
+  if (b.dueAt === null) return -1;
+  return a.dueAt - b.dueAt;
 }
 
 export interface Rect {

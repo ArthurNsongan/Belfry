@@ -42,12 +42,16 @@ export function layoutLines(
   title: string,
   viewW: number,
   viewH: number,
+  maxWidth = viewW * 0.8,
 ): { lines: string[]; size: number } {
-  const maxW = viewW * 0.8;
+  const maxW = maxWidth;
   const maxSize = viewH * 0.18;
-  const minSize = viewH * 0.06;
+  const minSize = viewH * 0.05;
+  // Measured with the same letter spacing the text is drawn with.
+  const spaced = "letterSpacing" in ctx;
   const widest = (lines: string[], size: number) => {
     ctx.font = font(size);
+    if (spaced) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0.05em";
     return Math.max(...lines.map((l) => ctx.measureText(l).width));
   };
   const fit = (lines: string[], cap: number) => {
@@ -93,7 +97,18 @@ function countAt(data: Uint8ClampedArray, w: number, h: number, step: number, bo
   return n;
 }
 
-export function sampleText(title: string, viewW: number, viewH: number, random = Math.random): TextSample {
+/**
+ * `maxWidth` bounds the widest line (default 80% of the view). The swarm passes the
+ * width of the moon so the title never spills onto the dark curtain, where black
+ * letters would be unreadable.
+ */
+export function sampleText(
+  title: string,
+  viewW: number,
+  viewH: number,
+  random = Math.random,
+  maxWidth?: number,
+): TextSample {
   const w = Math.max(1, Math.round(viewW));
   const h = Math.max(1, Math.round(viewH));
   const canvas = document.createElement("canvas");
@@ -102,7 +117,7 @@ export function sampleText(title: string, viewW: number, viewH: number, random =
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
 
   const text = title.trim() || "…";
-  const { lines, size } = layoutLines(ctx, text, w, h);
+  const { lines, size } = layoutLines(ctx, text, w, h, maxWidth);
   ctx.font = font(size);
   if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0.05em";
   ctx.textAlign = "center";

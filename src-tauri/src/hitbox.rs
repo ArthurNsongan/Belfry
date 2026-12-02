@@ -1,5 +1,6 @@
 //! Click-through control. The overlay ignores the cursor everywhere except inside
-//! the hit regions reported by the frontend (logical CSS pixels, window-relative).
+//! the hit regions reported by the frontend (physical pixels, relative to the
+//! window's client area).
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -24,10 +25,10 @@ pub fn point_in_any(regions: &[Rect], x: f64, y: f64) -> bool {
     regions.iter().any(|r| r.contains(x, y))
 }
 
-/// Converts a physical screen cursor position into window-relative logical pixels.
-pub fn to_logical(cursor: (f64, f64), window_origin: (f64, f64), scale: f64) -> (f64, f64) {
-    let s = if scale > 0.0 { scale } else { 1.0 };
-    ((cursor.0 - window_origin.0) / s, (cursor.1 - window_origin.1) / s)
+/// Converts a physical screen cursor position into physical window-relative pixels
+/// (the client area origin, which is where CSS (0,0) lives).
+pub fn to_window(cursor: (f64, f64), client_origin: (f64, f64)) -> (f64, f64) {
+    (cursor.0 - client_origin.0, cursor.1 - client_origin.1)
 }
 
 pub type SharedRegions = Arc<Mutex<Vec<Rect>>>;
@@ -73,13 +74,20 @@ pub fn spawn(window: tauri::WebviewWindow, regions: SharedRegions) {
                         eprintln!("[belfry] refit failed: {e}");
                     }
                 }
-                let (Ok(cursor), Ok(origin), Ok(scale)) =
-                    (window.cursor_position(), window.outer_position(), window.scale_factor())
-                else {
+                // Regions arrive in physical window pixels (CSS px × the webview's own
+                // devicePixelRatio), so only the window origin is subtracted here: no
+                // scale factor that could disagree with the webview's.
+                let (Ok(cursor), Ok(origin)) = (window.cursor_position(), window.inner_position()) else {
                     continue;
                 };
-                let (x, y) = to_logical((cursor.x, cursor.y), (origin.x as f64, origin.y as f64), scale);
+                let (x, y) = to_window((cursor.x, cursor.y), (origin.x as f64, origin.y as f64));
                 let inside = point_in_any(&regions.lock().unwrap(), x, y);
+                if tick % 25 == 0 && std::env::var_os("BELFRY_HITBOX_DEBUG").is_some() {
+                    eprintln!(
+                        "[hitbox] cursor=({:.0},{:.0}) origin=({},{}) -> ({x:.0},{y:.0}) inside={inside} regions={:?}",
+                        cursor.x, cursor.y, origin.x, origin.y, regions.lock().unwrap()
+                    );
+                }
                 if last_inside != Some(inside) {
                     if window.set_ignore_cursor_events(!inside).is_ok() {
                         last_inside = Some(inside);
@@ -114,9 +122,9 @@ mod tests {
     }
 
     #[test]
-    fn logical_conversion() {
-        assert_eq!(to_logical((300.0, 150.0), (100.0, 50.0), 2.0), (100.0, 50.0));
-        assert_eq!(to_logical((10.0, 10.0), (0.0, 0.0), 0.0), (10.0, 10.0));
+    fn window_conversion() {
+        assert_eq!(to_window((300.0, 150.0), (100.0, 50.0)), (200.0, 100.0));
+        assert_eq!(to_window((-1920.0, 10.0), (-1920.0, 0.0)), (0.0, 10.0));
     }
 
     proptest! {

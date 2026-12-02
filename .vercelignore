@@ -1,0 +1,11 @@
+src-tauri/
+demo-video-neon/
+screenshots/
+scripts/
+dist/
+website/dist/
+node_modules/
+.git/
+.claude/
+*.mp4
+*.wav

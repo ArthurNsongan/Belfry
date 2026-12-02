@@ -2,7 +2,7 @@
 // (no __TAURI_INTERNALS__) it falls back to an in-memory mock with its own
 // 1 Hz scheduler, so the UI and the swarm can be demoed without the backend.
 
-import type { NewTask, Rect, Task } from "./types/task";
+import type { NewTask, Rect, Task, TaskPatch } from "./types/task";
 import { TEST_TASK_ID } from "./types/task";
 
 export interface Events {
@@ -21,6 +21,10 @@ export interface Api {
   addTask(task: NewTask): Promise<Task>;
   completeTask(id: string): Promise<void>;
   snoozeTask(id: string, mins: number): Promise<void>;
+  updateTask(id: string, patch: TaskPatch): Promise<Task>;
+  /** Undo for Done. A due time already past is dropped so undo never rings. */
+  reopenTask(id: string): Promise<void>;
+  clearDone(): Promise<void>;
   deleteTask(id: string): Promise<void>;
   triggerTestSwarm(title?: string): Promise<void>;
   setHitRegions(regions: Rect[]): Promise<void>;
@@ -47,6 +51,9 @@ function tauriApi(): Api {
     addTask: (task) => invoke("add_task", { task }),
     completeTask: (id) => invoke("complete_task", { id }),
     snoozeTask: (id, mins) => invoke("snooze_task", { id, mins }),
+    updateTask: (id, patch) => invoke("update_task", { id, patch }),
+    reopenTask: (id) => invoke("reopen_task", { id }),
+    clearDone: () => invoke("clear_done"),
     deleteTask: (id) => invoke("delete_task", { id }),
     triggerTestSwarm: (title) => invoke("trigger_test_swarm", { title: title ?? null }),
     setHitRegions: (regions) => invoke("set_hit_regions", { regions }),
@@ -115,7 +122,7 @@ function mockApi(): Api {
     const now = Date.now();
     let changed = false;
     for (const t of tasks) {
-      if (t.status === "Done" || t.status === "Ringing") continue;
+      if (t.status === "Done" || t.status === "Ringing" || t.dueAt === null) continue;
       if (now >= t.dueAt) {
         t.status = "Ringing";
         changed = true;
@@ -164,6 +171,36 @@ function mockApi(): Api {
       }
       clear(id);
       if (id === TEST_TASK_ID) testTask = null;
+      broadcast();
+    },
+    async updateTask(id, patch) {
+      const t = tasks.find((x) => x.id === id);
+      if (!t) throw new Error("Task not found");
+      if (patch.title !== undefined) {
+        const title = patch.title.trim().slice(0, 80);
+        if (!title) throw new Error("Title must not be empty");
+        t.title = title;
+      }
+      if (patch.dueAt !== undefined) {
+        t.dueAt = patch.dueAt;
+        if (t.status !== "Done") t.status = "Pending";
+        clear(id);
+      }
+      if (patch.color) t.color = patch.color;
+      if (patch.priority) t.priority = patch.priority;
+      broadcast();
+      return structuredClone(t);
+    },
+    async reopenTask(id) {
+      const t = tasks.find((x) => x.id === id);
+      if (t && t.status === "Done") {
+        t.status = "Pending";
+        if (t.dueAt !== null && t.dueAt <= Date.now()) t.dueAt = null;
+      }
+      broadcast();
+    },
+    async clearDone() {
+      tasks = tasks.filter((t) => t.status !== "Done");
       broadcast();
     },
     async deleteTask(id) {

@@ -2,6 +2,7 @@
 target/
 src-tauri/target/
 dist/
+website/dist/
 node_modules/
 
 # Tauri generated schemas
@@ -23,3 +24,5 @@ Thumbs.db
 *.log
 
 # NOTE: .kiro/ is intentionally tracked (specs, steering, hooks are part of the submission).
+
+.vercel

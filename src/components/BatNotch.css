@@ -307,21 +307,24 @@
   100% { transform: scale(2.6); opacity: 0; }
 }
 
-/* ---- Expanded Panel: Task Manager & Sticky Notes ------------------------ */
+/* ---- Expanded panel: task manager --------------------------------------- */
+/* Readable first: task text uses the system font (Cinzel has no lowercase), 13–14 px,
+   near-white on near-black. Cinzel stays for small headings and buttons. */
 
 .notch-panel {
-  padding: 6px 18px 18px;
+  padding: 6px 16px 14px;
   animation: panel-in 240ms ease-out both;
   overflow-y: auto;
   max-height: calc(76vh - 40px);
+  font-family: var(--body-font);
 }
 
 .notch-panel::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
 }
 
 .notch-panel::-webkit-scrollbar-thumb {
-  background: rgba(154, 120, 206, 0.28);
+  background: rgba(154, 120, 206, 0.35);
   border-radius: 99px;
 }
 
@@ -330,466 +333,106 @@
   to { opacity: 1; transform: none; }
 }
 
-.notch-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 3px;
-  margin-bottom: 12px;
-  background: rgba(0, 0, 0, 0.36);
-  border: 1px solid rgba(154, 120, 206, 0.2);
-  border-radius: 11px;
-}
-
-.tab-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-family: var(--ui-font);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: #9684ae;
-  cursor: pointer;
-  transition: all 160ms ease;
-}
-
-.tab-btn:hover {
-  color: #e4d8f5;
-}
-
-.tab-btn.on {
-  background: linear-gradient(180deg, rgba(144, 108, 196, 0.26) 0%, rgba(76, 52, 114, 0.22) 100%);
-  border-color: rgba(188, 156, 236, 0.32);
-  color: #f7f2ff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-}
-
-.tab-badge {
-  font-size: 10px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #d8c8ee;
-}
-
-.task-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.filter-pills {
-  display: inline-flex;
-  gap: 4px;
-}
-
-.filter-btn {
-  font-family: var(--ui-font);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.03);
-  color: #8f7da8;
-  cursor: pointer;
-  transition: all 140ms ease;
-}
-
-.filter-btn.on {
-  background: rgba(154, 120, 206, 0.18);
-  border-color: rgba(184, 150, 234, 0.3);
-  color: #f2eafc;
-}
-
-.progress-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.progress-track {
-  width: 64px;
-  height: 5px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-}
-
-.progress-fill {
-  display: block;
-  height: 100%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #ffb347, #7df9ff);
-  transition: width 300ms ease;
-}
-
-.progress-label {
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-  color: #9e8cb3;
-}
-
-.task-list,
-.notes-list {
-  list-style: none;
-  margin: 0 0 12px;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 210px;
-  overflow-y: auto;
-}
-
-.task-list .empty,
-.notes-list .empty {
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  color: #84729c;
-  font-style: italic;
-  text-align: center;
-  padding: 14px 10px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px dashed rgba(154, 120, 206, 0.18);
-  border-radius: 10px;
-}
-
-.task-row {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 10px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.038) 0%, rgba(255, 255, 255, 0.015) 100%);
-  border: 1px solid rgba(154, 120, 206, 0.15);
-  border-radius: 11px;
-  font-size: 12.5px;
-  transition: background 160ms ease, border-color 160ms ease;
-}
-
-.task-row:hover {
-  background: rgba(154, 120, 206, 0.09);
-  border-color: rgba(182, 150, 232, 0.3);
-}
-
-.task-row.done {
-  opacity: 0.56;
-}
-
-.task-row.done .task-title {
-  text-decoration: line-through;
-}
-
-.task-row.warning {
-  border-color: color-mix(in srgb, var(--glow) 48%, transparent);
-  background: color-mix(in srgb, var(--glow) 8%, rgba(16, 12, 24, 0.6));
-}
-
-.task-row .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--glow);
-  box-shadow: 0 0 8px var(--glow), 0 0 2px #fff;
-  flex: none;
-}
-
-.task-row.warning .dot {
-  animation: pulse 0.8s ease-in-out infinite alternate;
-}
-
-@keyframes pulse {
-  from { opacity: 0.45; transform: scale(0.9); }
-  to { opacity: 1; transform: scale(1.15); }
-}
-
-.task-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.task-title {
+/* The collapsed pill now shows the next reminder's time + title. */
+.notch-pill {
+  max-width: 190px;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #efe7fa;
-  font-weight: 500;
+  font-family: var(--body-font);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-.prio-tag {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 1px 5px;
-  border-radius: 4px;
-  flex: none;
-}
-
-.prio-low {
-  color: #8f84a6;
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.prio-normal {
-  color: #cbb8e8;
-  background: rgba(154, 120, 206, 0.16);
-}
-
-.prio-high {
-  color: #ff9a9a;
-  background: rgba(255, 59, 59, 0.18);
-  border: 1px solid rgba(255, 59, 59, 0.32);
-}
-
-.task-time {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  color: #9f8db8;
-  white-space: nowrap;
-}
-
-.countdown-pill {
-  font-style: normal;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--glow);
-  background: color-mix(in srgb, var(--glow) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--glow) 28%, transparent);
-  padding: 2px 6px;
-  border-radius: 999px;
-}
-
-.row-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.icon-btn {
-  width: 22px;
-  height: 22px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid transparent;
-  border-radius: 6px;
-  color: #8c7aa6;
-  cursor: pointer;
-  font-size: 11.5px;
-  padding: 0;
-  transition: all 150ms ease;
-}
-
-.icon-btn.done-btn:hover {
-  color: #7df9ff;
-  background: rgba(125, 249, 255, 0.12);
-  border-color: rgba(125, 249, 255, 0.3);
-}
-
-.icon-btn.del-btn:hover {
-  color: #ff6b6b;
-  background: rgba(255, 59, 59, 0.12);
-  border-color: rgba(255, 59, 59, 0.3);
-}
-
-/* ---- Sticky Notes (Pense-bêtes) ----------------------------------------- */
-
-.notes-section {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.note-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  padding: 9px 10px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--glow) 7%, rgba(16, 12, 24, 0.72));
-  border: 1px solid color-mix(in srgb, var(--glow) 26%, transparent);
-  border-left: 3px solid var(--glow);
-  font-size: 12.5px;
-  line-height: 1.4;
-}
-
-.note-card.done {
-  opacity: 0.55;
-}
-
-.note-card.done .note-text {
-  text-decoration: line-through;
-}
-
-.note-check {
-  width: 17px;
-  height: 17px;
-  margin-top: 1px;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 5px;
-  border: 1px solid color-mix(in srgb, var(--glow) 55%, transparent);
-  background: rgba(0, 0, 0, 0.35);
-  color: #0b0812;
-  font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
-  padding: 0;
-}
-
-.note-check.checked {
-  background: var(--glow);
-}
-
-.note-text {
-  flex: 1;
-  color: #f1e9fc;
-  word-break: break-word;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 12.5px;
-}
-
-/* ---- Quick add form ----------------------------------------------------- */
+/* ---- Quick add ---------------------------------------------------------- */
 
 .quick-add {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 11px;
-  border-radius: 13px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(154, 120, 206, 0.18);
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(154, 120, 206, 0.22);
 }
 
-.quick-add input,
-.quick-add select {
-  font-family: var(--ui-font);
-  background: #100c17;
-  color: #f2eafc;
-  border: 1px solid rgba(154, 120, 206, 0.24);
+.quick-add input {
+  font-family: var(--body-font);
+  background: #0f0b16;
+  color: #fbf8ff;
+  border: 1px solid rgba(154, 120, 206, 0.3);
   border-radius: 8px;
-  padding: 6px 9px;
-  font-size: 12px;
+  padding: 8px 10px;
+  font-size: 14px;
   outline: none;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .quick-add input::placeholder {
-  color: #706086;
+  color: #8d7da3;
 }
 
-.quick-add input:focus,
-.quick-add select:focus {
-  border-color: rgba(125, 249, 255, 0.6);
-  box-shadow: 0 0 0 2px rgba(125, 249, 255, 0.14);
+.quick-add input:focus {
+  border-color: rgba(125, 249, 255, 0.65);
+  box-shadow: 0 0 0 2px rgba(125, 249, 255, 0.16);
 }
 
-.quick-add input[type="time"] {
-  color-scheme: dark;
-}
-
-.title-input {
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif !important;
-  font-size: 13px !important;
-  padding: 8px 10px !important;
-}
-
-.preset-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.preset-chip {
-  font-family: var(--ui-font);
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(154, 120, 206, 0.22);
-  background: rgba(255, 255, 255, 0.03);
-  color: #a896bf;
-  cursor: pointer;
-  transition: all 140ms ease;
-}
-
-.preset-chip:hover {
-  border-color: rgba(196, 166, 238, 0.45);
-  color: #f2eafc;
-}
-
-.preset-chip.on {
-  background: rgba(154, 120, 206, 0.24);
-  border-color: rgba(210, 180, 255, 0.45);
-  color: #ffffff;
-}
-
+.when-row,
 .form-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.preset-chip {
+  font-family: var(--body-font);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 120, 206, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cdbfe0;
+  cursor: pointer;
+}
+
+.preset-chip:hover {
+  color: #fff;
+  border-color: rgba(196, 166, 238, 0.55);
+}
+
+.preset-chip.on {
+  background: rgba(154, 120, 206, 0.3);
+  border-color: rgba(210, 180, 255, 0.6);
+  color: #fff;
 }
 
 .seg {
   display: inline-flex;
   background: #0d0a13;
-  border: 1px solid rgba(154, 120, 206, 0.24);
+  border: 1px solid rgba(154, 120, 206, 0.28);
   border-radius: 8px;
   padding: 2px;
   gap: 2px;
 }
 
 .seg button {
-  font-family: var(--ui-font);
+  font-family: var(--body-font);
   background: none;
   border: none;
   border-radius: 6px;
-  color: #9583ad;
-  padding: 3px 8px;
-  font-size: 10.5px;
+  color: #b3a3c9;
+  padding: 4px 8px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 150ms ease;
 }
 
 .seg button.on {
   background: linear-gradient(180deg, #3c2b56 0%, #2a1d3d 100%);
-  color: #f6f0ff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-}
-
-.mins {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  color: #9e8cb3;
-}
-
-.mins input {
-  width: 48px;
-  text-align: center;
+  color: #fff;
 }
 
 .swatches {
@@ -799,79 +442,346 @@
 }
 
 .swatch {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
   padding: 0;
   opacity: 0.55;
-  transition: transform 140ms ease, opacity 140ms ease, box-shadow 140ms ease;
-}
-
-.swatch:hover {
-  opacity: 0.9;
-  transform: scale(1.12);
 }
 
 .swatch.on {
   opacity: 1;
-  border-color: #ffffff;
+  border-color: #fff;
   box-shadow: 0 0 8px currentColor;
-  transform: scale(1.08);
-}
-
-.add-btn,
-.summon-btn {
-  font-family: var(--ui-font);
-  cursor: pointer;
-  border-radius: 9px;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition: all 180ms ease;
 }
 
 .add-btn {
   margin-left: auto;
-  background: linear-gradient(180deg, #432f60 0%, #2b1d3f 100%);
-  color: #f6f0ff;
-  border: 1px solid rgba(184, 150, 236, 0.36);
-  padding: 6px 13px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  font-family: var(--ui-font);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #4a3469 0%, #2f2045 100%);
+  color: #fff;
+  border: 1px solid rgba(196, 162, 246, 0.45);
+  padding: 7px 16px;
 }
 
 .add-btn:hover {
-  background: linear-gradient(180deg, #523a75 0%, #36244f 100%);
-  border-color: rgba(210, 180, 255, 0.55);
-  box-shadow: 0 0 12px rgba(164, 126, 224, 0.3);
+  background: linear-gradient(180deg, #5a4080 0%, #3a2856 100%);
+}
+
+/* What will actually be saved, before pressing Add. */
+.parse-preview {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #cdbfe0;
+}
+
+.parse-preview strong {
+  color: #fff;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.parse-preview span {
+  flex: none;
+  color: var(--spectral);
 }
 
 .form-error {
+  font-size: 12px;
+  color: #ff7a7a;
+}
+
+/* ---- Sections ----------------------------------------------------------- */
+
+.empty {
+  font-size: 13px;
+  color: #a594bb;
+  text-align: center;
+  padding: 14px 10px;
+  border: 1px dashed rgba(154, 120, 206, 0.25);
+  border-radius: 10px;
+}
+
+.task-section {
+  margin-bottom: 10px;
+}
+
+.task-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-family: var(--ui-font);
   font-size: 11px;
-  color: var(--blood);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b9a7d2;
+}
+
+.task-section h3 span {
+  font-family: var(--body-font);
+  font-size: 11px;
+  letter-spacing: 0;
+  color: #8d7da3;
+}
+
+.sec-overdue h3 {
+  color: #ff8a7a;
+}
+
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.link-btn.clear {
+  margin-left: auto;
+  font-family: var(--body-font);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12px;
+  color: #8d7da3;
+}
+
+.link-btn.clear:hover {
+  color: #ff7a7a;
+}
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* ---- Rows --------------------------------------------------------------- */
+
+.task-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 9px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(154, 120, 206, 0.16);
+  border-left: 3px solid var(--glow);
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.task-row:hover {
+  background: rgba(154, 120, 206, 0.1);
+}
+
+.task-row.warning,
+.task-row.overdue {
+  background: color-mix(in srgb, var(--glow) 10%, rgba(16, 12, 24, 0.7));
+}
+
+.task-row.done {
+  opacity: 0.6;
+}
+
+.task-row.done .task-title {
+  text-decoration: line-through;
+}
+
+.check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 5px;
+  border: 1.5px solid color-mix(in srgb, var(--glow) 70%, #fff 0%);
+  background: rgba(0, 0, 0, 0.35);
+  color: #0b0812;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.check:hover {
+  background: color-mix(in srgb, var(--glow) 30%, transparent);
+}
+
+.check.checked {
+  background: var(--glow);
+}
+
+.task-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Wraps instead of ellipsizing: the whole reminder stays readable. */
+.task-title {
+  color: #fbf8ff;
+  font-weight: 500;
+  word-break: break-word;
+  cursor: text;
+}
+
+.prio-flag {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(255, 59, 59, 0.22);
+  color: #ff9a9a;
+  font-weight: 800;
+}
+
+.row-edit {
+  font-family: var(--body-font);
+  font-size: 14px;
+  color: #fff;
+  background: #0f0b16;
+  border: 1px solid rgba(125, 249, 255, 0.6);
+  border-radius: 6px;
+  padding: 3px 6px;
+  outline: none;
+}
+
+.time-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--glow) 35%, transparent);
+  background: color-mix(in srgb, var(--glow) 10%, transparent);
+  color: #f3ecfb;
+  font-family: var(--body-font);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.time-pill em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--glow);
+}
+
+.time-pill.none {
+  border-style: dashed;
+  border-color: rgba(154, 120, 206, 0.35);
+  background: none;
+  color: #a594bb;
+}
+
+.task-row.overdue .time-pill {
+  color: #ffb0a6;
+  border-color: rgba(255, 90, 70, 0.5);
+}
+
+.resched {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.resched button {
+  font-family: var(--body-font);
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 120, 206, 0.35);
+  background: rgba(255, 255, 255, 0.05);
+  color: #efe6fb;
+  cursor: pointer;
+}
+
+.resched button:hover {
+  border-color: var(--spectral);
+}
+
+.icon-btn {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #8d7da3;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0;
+}
+
+.icon-btn.del-btn:hover {
+  color: #ff6b6b;
+  background: rgba(255, 59, 59, 0.12);
+  border-color: rgba(255, 59, 59, 0.3);
+}
+
+/* ---- Footer ------------------------------------------------------------- */
+
+.panel-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.hint {
+  flex: 1;
+  font-size: 11.5px;
+  color: #8d7da3;
 }
 
 .summon-btn {
-  margin-top: 12px;
-  width: 100%;
-  padding: 9px 0;
-  background: linear-gradient(180deg, rgba(125, 249, 255, 0.11) 0%, rgba(125, 249, 255, 0.03) 100%);
+  flex: none;
+  font-family: var(--ui-font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: rgba(125, 249, 255, 0.06);
   color: #b8fbff;
   border: 1px solid rgba(125, 249, 255, 0.35);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 4px 16px rgba(0, 0, 0, 0.35);
-  text-shadow: 0 0 10px rgba(125, 249, 255, 0.65);
 }
 
 .summon-btn:hover {
-  background: linear-gradient(180deg, rgba(125, 249, 255, 0.2) 0%, rgba(125, 249, 255, 0.07) 100%);
-  border-color: var(--spectral);
-  color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 0 22px rgba(125, 249, 255, 0.32);
-  transform: translateY(-1px);
+  background: rgba(125, 249, 255, 0.14);
+  color: #fff;
 }

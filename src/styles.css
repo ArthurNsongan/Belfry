@@ -7,6 +7,8 @@
   --blood: #ff3b3b;
   --title-font: "UnifrakturMaguntia", "Old English Text MT", serif;
   --ui-font: "Cinzel", "Times New Roman", serif;
+  /* Readable text (task titles, inputs, times): Cinzel has no lowercase. System fonts, offline. */
+  --body-font: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
 
 /* Transparent all the way down, or the overlay turns black on Windows. */
@@ -70,6 +72,25 @@ body.browser-preview {
   display: flex;
   gap: 18px;
   pointer-events: auto;
+  animation: buttons-in 500ms ease-out both;
+}
+
+/* Plain, high-contrast line under the bat title: what and when, at a glance. */
+.swarm-caption {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(8, 6, 14, 0.82);
+  color: #fff6e6;
+  font-family: var(--body-font);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
   animation: buttons-in 500ms ease-out both;
 }
 

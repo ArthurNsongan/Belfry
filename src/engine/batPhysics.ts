@@ -29,6 +29,8 @@ const DISPERSE_SHRINK_RADIUS = 120;
 const SNOOZE_HOLD_S = 0.85;
 const EMBER_COUNT = 220;
 const CURSOR_RADIUS = 125;
+/** How much letter bats fade once the crisp text is shown (1 = fully gone). */
+const LETTER_FADE_ON_TEXT = 0.9;
 /**
  * Curtain: a staggered grid of bats that closes the whole screen around the moon,
  * one wave per stroke (at most CURTAIN_WAVES). At 1080p one bat per CELL_W × CELL_H.
@@ -72,7 +74,22 @@ export interface SwarmOptions {
   notchCenter: Point;
   /** Strokes of the hour (1..12). Each stroke releases one wave of ambient bats. */
   tolls?: number;
+  /** Moon radius; defaults to moonRadius(viewW, viewH). */
+  moonR?: number;
   random?: () => number;
+}
+
+/** Moon radius for a view. The moon is centered at (viewW / 2, viewH * 0.42). */
+export function moonRadius(viewW: number, viewH: number): number {
+  return Math.max(150, Math.min(viewW * 0.32, viewH * 0.5));
+}
+
+/**
+ * Widest line that stays on the pale disc: the chord ~0.2·R off the center line
+ * (where a two-line title's lines sit), minus a margin for the glyph rim.
+ */
+export function textWidthOnMoon(r: number): number {
+  return 2 * Math.sqrt(r * r - (0.2 * r) ** 2) * 0.88;
 }
 
 /**
@@ -219,12 +236,13 @@ function buildEclipseTextCanvas(
   const cy = viewH * 0.42;
   const top = cy - (lineH * (sample.lines.length - 1)) / 2;
 
-  // 1. Soft backlit rim aura (makes letters pop even where wide titles extend past the moon disc)
+  // 1. Thin pale rim: the text sits entirely on the moon, so a wide blurry halo would
+  //    only soften the letter edges.
   ctx.lineJoin = "round";
   ctx.shadowColor = hex;
-  ctx.shadowBlur = 18;
-  ctx.lineWidth = Math.max(6, sample.fontSize * 0.085);
-  ctx.strokeStyle = "rgba(255, 248, 234, 0.85)";
+  ctx.shadowBlur = 8;
+  ctx.lineWidth = Math.max(3, sample.fontSize * 0.04);
+  ctx.strokeStyle = "rgba(255, 250, 240, 0.9)";
   sample.lines.forEach((l, i) => ctx.strokeText(l, viewW / 2, top + i * lineH));
 
   // 2. Crisp obsidian-black silhouette fill (black on pale moon = maximum readability)
@@ -343,7 +361,8 @@ export class Swarm {
     // Moon geometry centered right behind the text
     this.moonCx = o.viewW / 2;
     this.moonCy = o.viewH * 0.42;
-    this.moonR = Math.max(150, Math.min(o.viewW * 0.34, Math.max(this.bbox.h * 1.18, this.bbox.w * 0.32)));
+    // The caller sizes the text to fit inside this disc (see moonRadius()).
+    this.moonR = o.moonR ?? moonRadius(o.viewW, o.viewH);
     this.moonCanvas = buildMoonCanvas(this.moonCx, this.moonCy, this.moonR, o.viewW, o.viewH, this.hex);
     this.eclipseTextCanvas = buildEclipseTextCanvas(o.sample, o.viewW, o.viewH, this.hex);
 
@@ -967,15 +986,19 @@ export class Swarm {
     // 6. Razor-sharp backlit black silhouette text in Cinzel 900 on the pale moon
     if (this.eclipseTextCanvas && this.textAlpha > 0.01) {
       ctx.save();
-      ctx.globalAlpha = this.textAlpha * 0.92;
+      ctx.globalAlpha = this.textAlpha;
       ctx.drawImage(this.eclipseTextCanvas, 0, 0, this.viewW, this.viewH);
       ctx.restore();
     }
 
-    // 7. Letter bats (backlit eclipse silhouettes, flashing neon as sonar hits or during Snooze "5")
+    // 7. Letter bats (backlit eclipse silhouettes, flashing neon as sonar hits or during Snooze "5").
+    // Once the crisp text is up, the bats that formed it fade back so they no longer
+    // texture the letters; scouts on a swoop stay fully visible to keep the text alive.
     const { dark, eclipse, lit } = this.sprites;
+    const settled = this.phase === "formed" ? this.textAlpha : 0;
     for (let i = 0; i < this.letters; i++) {
-      const a = this.alpha[i];
+      const onText = this.wanderT[i] <= 0 ? 1 - LETTER_FADE_ON_TEXT * settled : 1;
+      const a = this.alpha[i] * onText;
       if (a <= 0.02) continue;
       const frame = frameFor(this.flap[i]) % FRAME_COUNT;
       const s = this.size[i] * SPRITE_SCALE * (0.4 + 0.6 * a);
